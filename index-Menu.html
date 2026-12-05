@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สั่งอาหารล่วงหน้า หน้าบ้าน</title>
+<base target="_top">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, homely Thai cafe; friendly and quick on a phone
+   IDEA: the printed menu card from the shop, lattice paper and hand-drawn orange underline
+   PICTURE: the shop's own som tam plate in a big circle, dish photos as round chips
+   COLOUR and TYPE: cream lattice ground, chocolate brown titles, chili orange accent; Kanit + Sarabun
+   LAYOUT: one column, sticky category chips, sticky basket bar, bottom sheet for the order form */
+:root{color-scheme:light dark;
+--bg:light-dark(#fdf8e8,#1e1712);--card:light-dark(#fffdf6,#2a211a);--ink:light-dark(#2b1d14,#f4eadb);
+--mute:light-dark(#7a6656,#bba894);--brown:light-dark(#8b4f2c,#e3a678);--acc:light-dark(#e8471c,#ff7a4d);
+--line:light-dark(#f2e3b8,#3b2e24);--soft:light-dark(#fbeede,#3a2a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",sans-serif;overflow-x:clip;
+background-image:linear-gradient(60deg,transparent 49.4%,var(--line) 49.6% 50.4%,transparent 50.6%),linear-gradient(-60deg,transparent 49.4%,var(--line) 49.6% 50.4%,transparent 50.6%);background-size:120px 208px}
+h1,h2,h3,.k{font-family:Kanit,sans-serif;font-weight:600;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:center}
+header.hh{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:12px;align-items:center}
+header h1{font-size:clamp(34px,8vw,52px);color:var(--brown);margin:0 0 8px;text-wrap:balance}
+.brush{display:block;width:150px;height:8px;margin:4px 0 14px}
+.hours{margin:0;color:var(--ink)}.hours b{color:var(--acc)}
+.hero{aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 14px 30px rgb(80 40 10/.25);border:6px solid var(--card)}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0 4px;font-size:15px}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+.search{width:100%;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-top:8px;scrollbar-width:none}
+.chips a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:15px;white-space:nowrap}
+.chips a.on{background:var(--brown);color:var(--card);border-color:var(--brown)}
+section{padding-top:26px;scroll-margin-top:110px}
+section h2{font-size:30px;margin:0;color:var(--ink)}
+.items{list-style:none;margin:10px 0 0;padding:0;background:var(--card);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);min-height:60px}
+.it:first-child{border-top:0}
+.it.ph{grid-template-columns:64px minmax(0,1fr) auto auto}
+.it img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.nm{font-weight:600}.op{font-size:13px;color:var(--mute)}
+.pr{font-family:Kanit;font-weight:500;white-space:nowrap;color:var(--brown)}
+.step{display:flex;align-items:center;gap:2px}
+.rb{width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:24px;line-height:1;display:grid;place-items:center}
+.rb.m{background:var(--soft);color:var(--ink)}
+.q{min-width:24px;text-align:center;font-family:Kanit}
+.empty{padding:30px 0;text-align:center;color:var(--mute)}
+.basket{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 16px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+.basket button{pointer-events:auto;display:flex;justify-content:space-between;align-items:center;width:100%;max-width:728px;margin:0 auto;height:56px;border:0;border-radius:28px;background:var(--brown);color:#fff;padding:0 22px;font-family:Kanit;font-size:18px;box-shadow:0 8px 20px rgb(60 30 10/.35);transform:translateY(120%);transition:transform .25s}
+.basket.show button{transform:none}
+footer{padding:40px 0 120px;color:var(--mute);font-size:14px;text-align:center}
+/* sheets */
+.sh{position:fixed;inset:0;z-index:10;display:none;background:rgb(20 10 5/.5)}
+.sh.open{display:flex;align-items:flex-end;justify-content:center}
+.pane{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
+.pane h3{font-size:24px;margin:0 0 4px}
+.x{float:right;width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:22px}
+.grp{margin:16px 0 0}.grp>p{margin:0 0 8px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:22px;background:var(--card);cursor:pointer}
+.opts input{accent-color:var(--acc);width:18px;height:18px}
+.opts label:has(input:checked){border-color:var(--acc);background:var(--soft)}
+.f{display:grid;gap:4px;margin-top:12px}.f span{font-size:15px;font-weight:600}
+.f input,.f select,.f textarea{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+.f textarea{height:80px;padding:10px 12px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.err{color:var(--acc);font-size:14px;min-height:1em}
+.big{width:100%;height:54px;border:0;border-radius:27px;background:var(--acc);color:#fff;font-family:Kanit;font-size:19px;margin-top:18px}
+.big.alt{background:var(--soft);color:var(--ink)}
+.big:disabled{opacity:.6}
+.ci{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tot{display:flex;justify-content:space-between;font-family:Kanit;font-size:22px;padding:12px 0 0}
+.sum{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px}
+@media(max-width:520px){header.hh{grid-template-columns:minmax(0,1fr) 140px}.it.ph{grid-template-columns:52px minmax(0,1fr) auto auto}.it img{width:52px;height:52px}.row2{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.basket button{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header id="hdr">
+ <div>
+  <h1 id="shopName">หน้าบ้าน<br>ระยอง คาเฟ่</h1>
+  <svg class="brush" viewBox="0 0 150 8" aria-hidden="true"><path d="M2 5 C40 2 90 2 148 4" stroke="#e8471c" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+  <p class="hours"><span id="shopHours">เปิดพุธ–จันทร์ 09:00–23:00 น.</span><br><b id="shopClosed">หยุดทุกวันอังคาร</b></p>
+ </div>
+ <div class="hero" id="hero" hidden><img id="heroImg" alt=""></div>
+</header>
+<p class="note">สำหรับลูกค้าที่<b>จองโต๊ะไว้แล้ว</b> เลือกเมนูและจำนวนไว้ล่วงหน้า แล้วกรอกชื่อ เบอร์ และวันเวลาที่จอง ร้านจะเตรียมอาหารให้พร้อมเมื่อมาถึง</p>
+</div>
+<div class="bar"><div class="wrap">
+ <input id="q" class="search" type="search" placeholder="ค้นหาเมนู เช่น กะเพรา, แซลมอน" aria-label="ค้นหาเมนู">
+ <nav class="chips" id="chips"></nav>
+</div></div>
+<main class="wrap" id="menu"><p class="empty">กำลังโหลดเมนู…</p></main>
+<footer class="wrap">ราคาเป็นบาท · ร้านจะโทรยืนยันออเดอร์อีกครั้ง</footer>
+<div class="basket" id="basket"><button id="openCart" type="button"><span id="bCount">0 รายการ</span><span>ดูออเดอร์ · <span id="bTotal">฿0</span></span></button></div>
+
+<div class="sh" id="optSheet" role="dialog" aria-modal="true" aria-labelledby="optTitle"><div class="pane">
+ <button class="x" type="button" data-close aria-label="ปิด">×</button>
+ <h3 id="optTitle"></h3><div class="op" id="optPrice"></div>
+ <div id="optBody"></div>
+ <label class="f"><span>หมายเหตุถึงครัว (ถ้ามี)</span><input id="optNote" placeholder="เช่น ไม่เผ็ด, ไม่ใส่ผงชูรส"></label>
+ <div class="tot"><div class="step"><button class="rb m" type="button" id="oMinus" aria-label="ลด">−</button><span class="q" id="oQty">1</span><button class="rb" type="button" id="oPlus" aria-label="เพิ่ม">+</button></div><span id="oSum"></span></div>
+ <div class="err" id="optErr"></div>
+ <button class="big" type="button" id="optAdd">ใส่ออเดอร์</button>
+</div></div>
+
+<div class="sh" id="cartSheet" role="dialog" aria-modal="true" aria-labelledby="cartTitle"><div class="pane">
+ <button class="x" type="button" data-close aria-label="ปิด">×</button>
+ <div id="cartView">
+  <h3 id="cartTitle">ออเดอร์ล่วงหน้า</h3>
+  <div id="lines"></div>
+  <div class="tot"><span>รวม</span><span id="cTotal"></span></div>
+  <form id="form" novalidate>
+   <label class="f"><span>ชื่อผู้จอง</span><input id="fName" autocomplete="name" required></label>
+   <label class="f"><span>เบอร์โทร</span><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08x-xxx-xxxx" required></label>
+   <div class="row2">
+    <label class="f"><span>วันที่จอง</span><input id="fDate" type="date" required></label>
+    <label class="f"><span>เวลา</span><select id="fTime" required></select></label>
+   </div>
+   <label class="f"><span>จำนวนคน</span><input id="fPax" type="number" inputmode="numeric" min="1" max="60" value="2" required></label>
+   <label class="f"><span>หมายเหตุเพิ่มเติม</span><textarea id="fNote" placeholder="เช่น ขอให้เสิร์ฟพร้อมกันตอนมาถึง, มีเด็กเล็ก"></textarea></label>
+   <div class="err" id="fErr" role="alert"></div>
+   <button class="big" type="submit" id="subBtn">ยืนยันออเดอร์</button>
+  </form>
+ </div>
+ <div id="doneView" hidden>
+  <h3>ส่งออเดอร์ถึงร้านแล้ว</h3>
+  <p>รหัสออเดอร์ <b class="k" id="doneCode"></b> ร้านจะติดต่อยืนยันทางเบอร์ที่ให้ไว้ แจ้งรหัสนี้กับพนักงานเมื่อมาถึงร้านได้เลย</p>
+  <div class="sum" id="sumText"></div>
+  <button class="big alt" type="button" id="copyBtn">คัดลอกสรุปออเดอร์</button>
+  <div class="err" id="copyMsg" role="status"></div>
+  <button class="big" type="button" id="newBtn">สั่งออเดอร์ใหม่</button>
+ </div>
+</div></div>
+<script>
+{
+const $ = id => document.getElementById(id);
+let D = { cats: [], tops: [], shop: {} };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const baht = n => '฿' + n.toLocaleString('th-TH');
+let byId = {};
+let cart = [];
+const save = () => { try { localStorage.setItem('nb-cart', JSON.stringify(cart)); } catch (e) {} };
+const needsSheet = it => it.o || D.cats[it.cat].tops;
+const unit = l => byId[l.id].p + (l.t || []).reduce((s, n) => s + ((D.tops.find(t => t.n === n && t.cat === D.cats[byId[l.id].cat].name) || {}).p || 0), 0);
+const lineName = l => { const it = byId[l.id]; return it.o && l.o ? it.n + ' — ' + l.o : it.n; };
+const lineSub = l => [l.t && l.t.length ? 'เพิ่ม ' + l.t.join(', ') : '', l.note ? 'หมายเหตุ: ' + l.note : ''].filter(Boolean).join(' · ');
+const qtyOf = id => cart.filter(l => l.id === id).reduce((s, l) => s + l.q, 0);
+
+function chips() { $('chips').innerHTML = D.cats.map((c, i) => `<a href="#c${i}" data-i="${i}">${esc(c.name)}</a>`).join(''); }
+function render() {
+  const q = $('q').value.trim();
+  const html = D.cats.map((c, ci) => {
+    const list = c.items.filter(it => !q || it.n.includes(q) || (it.o || []).some(o => o.includes(q)));
+    if (!list.length) return '';
+    return `<section id="c${ci}"><h2>${esc(c.name)}</h2><ul class="items">${list.map(it => {
+      const n = qtyOf(it.id);
+      const ctl = needsSheet(it) ? `<div class="step">${n ? `<span class="q">${n}</span>` : ''}<button class="rb" data-add="${it.id}" aria-label="เพิ่ม ${esc(it.n)}">+</button></div>`
+        : `<div class="step">${n ? `<button class="rb m" data-dec="${it.id}" aria-label="ลด ${esc(it.n)}">−</button><span class="q">${n}</span>` : ''}<button class="rb" data-add="${it.id}" aria-label="เพิ่ม ${esc(it.n)}">+</button></div>`;
+      const sub = it.o ? `<div class="op">เลือก: ${esc(it.o.join(' / '))}</div>` : c.tops ? '<div class="op">เพิ่มท็อปปิ้งได้</div>' : '';
+      return `<li class="it${it.img ? ' ph' : ''}">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy">` : ''}<div><div class="nm">${esc(it.n)}</div>${sub}</div><span class="pr">${it.p}.-</span>${ctl}</li>`;
+    }).join('')}</ul></section>`;
+  }).join('');
+  $('menu').innerHTML = html || '<p class="empty">ไม่พบเมนูนี้ ลองพิมพ์คำอื่น</p>';
+  const count = cart.reduce((s, l) => s + l.q, 0), total = cart.reduce((s, l) => s + unit(l) * l.q, 0);
+  $('bCount').textContent = count + ' รายการ'; $('bTotal').textContent = baht(total);
+  $('basket').classList.toggle('show', count > 0);
+}
+function addLine(l) {
+  const k = JSON.stringify([l.id, l.o || '', l.t || [], l.note || '']);
+  const ex = cart.find(x => JSON.stringify([x.id, x.o || '', x.t || [], x.note || '']) === k);
+  if (ex) ex.q += l.q; else cart.push(l);
+  save(); render();
+}
+
+// option sheet
+let cur = null, oq = 1;
+function openOpt(it) {
+  cur = it; oq = 1;
+  $('optTitle').textContent = it.n; $('optPrice').textContent = it.p + ' บาท';
+  let h = '';
+  if (it.o) h += `<div class="grp"><p>เลือก 1 อย่าง</p><div class="opts">${it.o.map((o, i) => `<label><input type="radio" name="oo" value="${esc(o)}"${i ? '' : ' checked'}>${esc(o)}</label>`).join('')}</div></div>`;
+  if (D.cats[it.cat].tops) h += `<div class="grp"><p>เพิ่มเติม (ไม่บังคับ)</p><div class="opts">${D.tops.filter(t => t.cat === D.cats[it.cat].name).map(t => `<label><input type="checkbox" name="ot" value="${esc(t.n)}">${esc(t.n)} +${t.p}</label>`).join('')}</div></div>`;
+  $('optBody').innerHTML = h; $('optNote').value = ''; $('optErr').textContent = '';
+  updOpt(); show('optSheet');
+}
+function updOpt() {
+  const t = [...document.querySelectorAll('[name=ot]:checked')].map(x => x.value);
+  $('oQty').textContent = oq; $('oSum').textContent = baht(unit({ id: cur.id, t }) * oq);
+}
+$('optBody').addEventListener('change', updOpt);
+$('oMinus').onclick = () => { if (oq > 1) { oq--; updOpt(); } };
+$('oPlus').onclick = () => { oq++; updOpt(); };
+$('optAdd').onclick = () => {
+  const o = document.querySelector('[name=oo]:checked');
+  const t = [...document.querySelectorAll('[name=ot]:checked')].map(x => x.value);
+  addLine({ id: cur.id, q: oq, o: o ? o.value : '', t, note: $('optNote').value.trim() });
+  hide('optSheet');
+};
+
+$('menu').addEventListener('click', e => {
+  const a = e.target.closest('[data-add]'), d = e.target.closest('[data-dec]');
+  if (a) { const it = byId[a.dataset.add]; needsSheet(it) ? openOpt(it) : addLine({ id: it.id, q: 1 }); }
+  if (d) { const l = cart.find(x => x.id === d.dataset.dec); if (l && --l.q <= 0) cart.splice(cart.indexOf(l), 1); save(); render(); }
+});
+$('q').addEventListener('input', render);
+
+// sheets
+let lastFocus = null;
+function show(id) { lastFocus = document.activeElement; $(id).classList.add('open'); document.body.style.overflow = 'hidden'; $(id).querySelector('.x').focus(); }
+function hide(id) { $(id).classList.remove('open'); if (!document.querySelector('.sh.open')) document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
+document.querySelectorAll('.sh').forEach(s => s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-close]')) hide(s.id); }));
+document.addEventListener('keydown', e => { const o = document.querySelector('.sh.open'); if (e.key === 'Escape' && o) hide(o.id); });
+
+// cart
+function renderCart() {
+  $('lines').innerHTML = cart.length ? cart.map((l, i) => `<div class="ci"><div><div class="nm">${esc(lineName(l))}</div>${lineSub(l) ? `<div class="op">${esc(lineSub(l))}</div>` : ''}<div class="op">${baht(unit(l))} × ${l.q}</div></div><div class="step"><button class="rb m" data-cm="${i}" aria-label="ลด">−</button><span class="q">${l.q}</span><button class="rb" data-cp="${i}" aria-label="เพิ่ม">+</button></div></div>`).join('') : '<p class="empty">ยังไม่มีรายการ</p>';
+  $('cTotal').textContent = baht(cart.reduce((s, l) => s + unit(l) * l.q, 0));
+}
+$('lines').addEventListener('click', e => {
+  const m = e.target.closest('[data-cm]'), p = e.target.closest('[data-cp]');
+  if (m) { const l = cart[+m.dataset.cm]; if (--l.q <= 0) cart.splice(+m.dataset.cm, 1); }
+  if (p) cart[+p.dataset.cp].q++;
+  save(); renderCart(); render();
+});
+$('openCart').onclick = () => { renderCart(); $('cartView').hidden = false; $('doneView').hidden = true; show('cartSheet'); };
+
+// form: dates and times
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = new Date(); $('fDate').min = ymd(today);
+const nd = new Date(today); nd.setDate(nd.getDate() + 1); if (nd.getDay() === 2) nd.setDate(nd.getDate() + 1); $('fDate').value = ymd(nd);
+
+try { const s = JSON.parse(localStorage.getItem('nb-who') || '{}'); if (s.n) $('fName').value = s.n; if (s.p) $('fPhone').value = s.p; } catch (e) {}
+const days = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('fName').value.trim(), phone = $('fPhone').value.replace(/[^\d+]/g, ''), ds = $('fDate').value, pax = +$('fPax').value;
+  const [y, mo, da] = ds.split('-').map(Number), date = new Date(y, mo - 1, da);
+  let err = '';
+  if (!cart.length) err = 'ยังไม่ได้เลือกเมนู';
+  else if (!name) err = 'กรุณากรอกชื่อผู้จอง';
+  else if (phone.length < 9) err = 'กรุณากรอกเบอร์โทรให้ครบ';
+  else if (!ds || isNaN(date)) err = 'กรุณาเลือกวันที่จอง';
+  else if (date < new Date(today.getFullYear(), today.getMonth(), today.getDate())) err = 'วันที่จองต้องไม่ใช่วันที่ผ่านมาแล้ว';
+  else if (date.getDay() === 2) err = 'ร้านหยุดทุกวันอังคาร กรุณาเลือกวันอื่น';
+  else if (!(pax >= 1)) err = 'กรุณากรอกจำนวนคน';
+  $('fErr').textContent = err; if (err) return;
+  try { localStorage.setItem('nb-who', JSON.stringify({ n: name, p: $('fPhone').value.trim() })); } catch (e) {}
+  $('subBtn').disabled = true; $('subBtn').textContent = 'กำลังส่งออเดอร์…';
+  const payload = { name, phone: $('fPhone').value.trim(), date: ds, time: $('fTime').value, pax, note: $('fNote').value.trim(),
+    lines: cart.map(l => ({ id: l.id, q: l.q, o: l.o || '', t: l.t || [], note: l.note || '' })) };
+  google.script.run.withSuccessHandler(r => {
+    const txt = [`ออเดอร์ล่วงหน้า ${D.shop.name || ''} (${r.code})`, `ชื่อ: ${name}`, `โทร: ${payload.phone}`,
+      `วันที่: วัน${days[date.getDay()]} ${date.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' })} เวลา ${payload.time} น.`,
+      `จำนวน: ${pax} คน`, '', ...r.lines.map(l => `- ${l.name}${l.opt ? ' (' + l.opt + ')' : ''}${l.tops ? ' +' + l.tops : ''} x${l.q} = ${l.sum} บาท`),
+      '', `รวม ${r.total.toLocaleString('th-TH')} บาท`, payload.note ? 'หมายเหตุ: ' + payload.note : ''].join('\n').trim();
+    $('doneCode').textContent = r.code; $('sumText').textContent = txt; $('copyMsg').textContent = '';
+    cart = []; save(); render();
+    $('cartView').hidden = true; $('doneView').hidden = false; $('cartSheet').querySelector('.pane').scrollTop = 0;
+    $('subBtn').disabled = false; $('subBtn').textContent = 'ยืนยันออเดอร์';
+  }).withFailureHandler(er => {
+    $('fErr').textContent = (er && er.message || 'ส่งไม่สำเร็จ').replace(/^Error:\s*/, '') + ' ลองอีกครั้ง';
+    $('subBtn').disabled = false; $('subBtn').textContent = 'ยืนยันออเดอร์';
+  }).submitOrder(payload);
+});
+$('copyBtn').onclick = async () => {
+  try { await navigator.clipboard.writeText($('sumText').textContent); $('copyMsg').textContent = 'คัดลอกแล้ว นำไปวางในแชทร้านได้เลย'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($('sumText')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('copyMsg').textContent = 'เลือกข้อความไว้ให้แล้ว กดค้างเพื่อคัดลอก'; }
+};
+$('newBtn').onclick = () => { $('fNote').value = ''; hide('cartSheet'); };
+
+// highlight current category chip
+const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { document.querySelectorAll('#chips a').forEach(a => a.classList.toggle('on', a.dataset.i === en.target.id.slice(1))); const on = document.querySelector('#chips a.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' }); } }), { rootMargin: '-120px 0px -70% 0px' });
+const mo2 = new MutationObserver(() => document.querySelectorAll('#menu section').forEach(s => io.observe(s)));
+mo2.observe($('menu'), { childList: true });
+
+function init(data) {
+  D = data; byId = {};
+  D.cats.forEach((c, ci) => c.items.forEach(it => { it.cat = ci; byId[it.id] = it; }));
+  try { cart = JSON.parse(localStorage.getItem('nb-cart') || '[]').filter(l => byId[l.id]); } catch (e) {}
+  const sh = D.shop || {};
+  if (sh.name) $('shopName').textContent = sh.name;
+  if (sh.hours) $('shopHours').textContent = sh.hours;
+  if (sh.closed) $('shopClosed').textContent = sh.closed;
+  if (sh.hero) { $('heroImg').src = sh.hero; $('hero').hidden = false; $('hdr').classList.add('hh'); }
+  const toMin = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + (m || 0); };
+  let times = '';
+  for (let m = toMin(sh.open || '09:00'); m <= toMin(sh.last || '22:30'); m += 30) times += `<option>${pad(Math.floor(m / 60))}:${pad(m % 60)}</option>`;
+  $('fTime').innerHTML = times;
+  if ([...$('fTime').options].some(o => o.value === '18:00')) $('fTime').value = '18:00';
+  chips(); render();
+}
+google.script.run.withSuccessHandler(init).withFailureHandler(() => { $('menu').innerHTML = '<p class="empty">โหลดเมนูไม่สำเร็จ กรุณารีเฟรชหน้า</p>'; }).getMenu();
+}
+</script>
+</body>
+</html>
