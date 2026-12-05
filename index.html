@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>สั่งอาหารล่วงหน้า หน้าบ้าน</title>
-<base target="_top">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -31,7 +30,7 @@ header.hh{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:12px;align-item
 header h1{font-size:clamp(34px,8vw,52px);color:var(--brown);margin:0 0 8px;text-wrap:balance}
 .brush{display:block;width:150px;height:8px;margin:4px 0 14px}
 .hours{margin:0;color:var(--ink)}.hours b{color:var(--acc)}
-.hero{aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 14px 30px rgb(80 40 10/.25);border:6px solid var(--card)}
+.hero{aspect-ratio:1;border-radius:22px;overflow:hidden;box-shadow:0 14px 30px rgb(80 40 10/.25);border:6px solid var(--card)}
 .hero img{width:100%;height:100%;object-fit:cover;display:block}
 .note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0 4px;font-size:15px}
 .bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);padding:10px 0 8px;border-bottom:1px solid var(--line)}
@@ -44,8 +43,10 @@ section h2{font-size:30px;margin:0;color:var(--ink)}
 .items{list-style:none;margin:10px 0 0;padding:0;background:var(--card);border-radius:16px;border:1px solid var(--line);overflow:hidden}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);min-height:60px}
 .it:first-child{border-top:0}
-.it.ph{grid-template-columns:64px minmax(0,1fr) auto auto}
-.it img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.it{grid-template-columns:72px minmax(0,1fr) auto auto}
+.pic{width:72px;height:72px;border-radius:12px;object-fit:cover;display:block;background:var(--soft)}
+div.pic{display:grid;place-items:center;color:var(--mute);border:1px dashed var(--line)}
+div.pic svg{width:30px;height:30px;opacity:.55}
 .nm{font-weight:600}.op{font-size:13px;color:var(--mute)}
 .pr{font-family:Kanit;font-weight:500;white-space:nowrap;color:var(--brown)}
 .step{display:flex;align-items:center;gap:2px}
@@ -69,6 +70,7 @@ footer{padding:40px 0 120px;color:var(--mute);font-size:14px;text-align:center}
 .opts input{accent-color:var(--acc);width:18px;height:18px}
 .opts label:has(input:checked){border-color:var(--acc);background:var(--soft)}
 .f{display:grid;gap:4px;margin-top:12px}.f span{font-size:15px;font-weight:600}
+.f small{font-size:13px}
 .f input,.f select,.f textarea{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
 .f textarea{height:80px;padding:10px 12px;resize:vertical}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -76,12 +78,15 @@ footer{padding:40px 0 120px;color:var(--mute);font-size:14px;text-align:center}
 .big{width:100%;height:54px;border:0;border-radius:27px;background:var(--acc);color:#fff;font-family:Kanit;font-size:19px;margin-top:18px}
 .big.alt{background:var(--soft);color:var(--ink)}
 .big:disabled{opacity:.6}
+.big.line{background:#06c755;display:flex;align-items:center;justify-content:center;text-decoration:none}
 .ci{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .tot{display:flex;justify-content:space-between;font-family:Kanit;font-size:22px;padding:12px 0 0}
 .sum{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px}
-@media(max-width:520px){header.hh{grid-template-columns:minmax(0,1fr) 140px}.it.ph{grid-template-columns:52px minmax(0,1fr) auto auto}.it img{width:52px;height:52px}.row2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){header.hh{grid-template-columns:minmax(0,1fr) 140px}.it{grid-template-columns:60px minmax(0,1fr) auto auto}.pic{width:60px;height:60px}.row2{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.basket button{transition:none}}
 </style>
+<script src="config.js"></script>
+<script src="api.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -122,6 +127,7 @@ footer{padding:40px 0 120px;color:var(--mute);font-size:14px;text-align:center}
   <form id="form" novalidate>
    <label class="f"><span>ชื่อผู้จอง</span><input id="fName" autocomplete="name" required></label>
    <label class="f"><span>เบอร์โทร</span><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08x-xxx-xxxx" required></label>
+   <label class="f"><span>โต๊ะ / ห้องที่จองไว้</span><span id="tblBox" style="display:contents"><input id="fTable" placeholder="เช่น โต๊ะ 5, ห้อง VIP 1" required></span><small class="op">สำหรับการจองที่ร้านยืนยันแล้วเท่านั้น</small></label>
    <div class="row2">
     <label class="f"><span>วันที่จอง</span><input id="fDate" type="date" required></label>
     <label class="f"><span>เวลา</span><select id="fTime" required></select></label>
@@ -134,8 +140,9 @@ footer{padding:40px 0 120px;color:var(--mute);font-size:14px;text-align:center}
  </div>
  <div id="doneView" hidden>
   <h3>ส่งออเดอร์ถึงร้านแล้ว</h3>
-  <p>รหัสออเดอร์ <b class="k" id="doneCode"></b> ร้านจะติดต่อยืนยันทางเบอร์ที่ให้ไว้ แจ้งรหัสนี้กับพนักงานเมื่อมาถึงร้านได้เลย</p>
+  <p>รหัสออเดอร์ <b class="k" id="doneCode"></b> ร้านได้รับออเดอร์ในระบบแล้ว ถ้าต้องการแจ้งร้านทาง LINE ด้วย กดปุ่มด้านล่าง ระบบจะคัดลอกสรุปออเดอร์ให้ แล้ววางในแชทร้านได้เลย</p>
   <div class="sum" id="sumText"></div>
+  <a class="big line" id="lineBtn" href="https://lin.ee/rIE0YdNq" target="_blank" rel="noopener">ส่งทาง LINE</a>
   <button class="big alt" type="button" id="copyBtn">คัดลอกสรุปออเดอร์</button>
   <div class="err" id="copyMsg" role="status"></div>
   <button class="big" type="button" id="newBtn">สั่งออเดอร์ใหม่</button>
@@ -150,9 +157,10 @@ const baht = n => '฿' + n.toLocaleString('th-TH');
 let byId = {};
 let cart = [];
 const save = () => { try { localStorage.setItem('nb-cart', JSON.stringify(cart)); } catch (e) {} };
-const needsSheet = it => it.o || D.cats[it.cat].tops;
-const unit = l => byId[l.id].p + (l.t || []).reduce((s, n) => s + ((D.tops.find(t => t.n === n && t.cat === D.cats[byId[l.id].cat].name) || {}).p || 0), 0);
-const lineName = l => { const it = byId[l.id]; return it.o && l.o ? it.n + ' — ' + l.o : it.n; };
+const needsSheet = it => it.o || it.g || D.cats[it.cat].tops;
+const gp = l => (byId[l.id].g || []).reduce((s, g, i) => s + ((g.o.find(o => o.n === (l.g || [])[i]) || {}).p || 0), 0);
+const unit = l => byId[l.id].p + gp(l) + (l.t || []).reduce((s, n) => s + ((D.tops.find(t => t.n === n && t.cat === D.cats[byId[l.id].cat].name) || {}).p || 0), 0);
+const lineName = l => { const it = byId[l.id]; const x = [it.o ? l.o : '', ...(it.g ? l.g || [] : [])].filter(Boolean); return x.length ? it.n + ' — ' + x.join(', ') : it.n; };
 const lineSub = l => [l.t && l.t.length ? 'เพิ่ม ' + l.t.join(', ') : '', l.note ? 'หมายเหตุ: ' + l.note : ''].filter(Boolean).join(' · ');
 const qtyOf = id => cart.filter(l => l.id === id).reduce((s, l) => s + l.q, 0);
 
@@ -166,8 +174,9 @@ function render() {
       const n = qtyOf(it.id);
       const ctl = needsSheet(it) ? `<div class="step">${n ? `<span class="q">${n}</span>` : ''}<button class="rb" data-add="${it.id}" aria-label="เพิ่ม ${esc(it.n)}">+</button></div>`
         : `<div class="step">${n ? `<button class="rb m" data-dec="${it.id}" aria-label="ลด ${esc(it.n)}">−</button><span class="q">${n}</span>` : ''}<button class="rb" data-add="${it.id}" aria-label="เพิ่ม ${esc(it.n)}">+</button></div>`;
-      const sub = it.o ? `<div class="op">เลือก: ${esc(it.o.join(' / '))}</div>` : c.tops ? '<div class="op">เพิ่มท็อปปิ้งได้</div>' : '';
-      return `<li class="it${it.img ? ' ph' : ''}">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy">` : ''}<div><div class="nm">${esc(it.n)}</div>${sub}</div><span class="pr">${it.p}.-</span>${ctl}</li>`;
+      const sx = [it.o ? it.o.join(' / ') : '', ...(it.g || []).map(g => g.o.map(o => o.n + (o.p ? ' +' + o.p : '')).join(' / '))].filter(Boolean);
+      const sub = sx.length ? `<div class="op">เลือก: ${esc(sx.join(' · '))}</div>` : c.tops ? '<div class="op">เพิ่มท็อปปิ้งได้</div>' : '';
+      return `<li class="it">${it.img ? `<img class="pic" src="${esc(it.img)}" alt="" loading="lazy">` : '<div class="pic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.5"/><path d="M3 4v5M5 4v5M4 9v11M20 4c-1.5 1-2 3-2 5h2v11"/></svg></div>'}<div><div class="nm">${esc(it.n)}</div>${sub}</div><span class="pr">${it.p}.-</span>${ctl}</li>`;
     }).join('')}</ul></section>`;
   }).join('');
   $('menu').innerHTML = html || '<p class="empty">ไม่พบเมนูนี้ ลองพิมพ์คำอื่น</p>';
@@ -176,8 +185,8 @@ function render() {
   $('basket').classList.toggle('show', count > 0);
 }
 function addLine(l) {
-  const k = JSON.stringify([l.id, l.o || '', l.t || [], l.note || '']);
-  const ex = cart.find(x => JSON.stringify([x.id, x.o || '', x.t || [], x.note || '']) === k);
+  const k = JSON.stringify([l.id, l.o || '', l.g || [], l.t || [], l.note || '']);
+  const ex = cart.find(x => JSON.stringify([x.id, x.o || '', x.g || [], x.t || [], x.note || '']) === k);
   if (ex) ex.q += l.q; else cart.push(l);
   save(); render();
 }
@@ -189,13 +198,15 @@ function openOpt(it) {
   $('optTitle').textContent = it.n; $('optPrice').textContent = it.p + ' บาท';
   let h = '';
   if (it.o) h += `<div class="grp"><p>เลือก 1 อย่าง</p><div class="opts">${it.o.map((o, i) => `<label><input type="radio" name="oo" value="${esc(o)}"${i ? '' : ' checked'}>${esc(o)}</label>`).join('')}</div></div>`;
+  (it.g || []).forEach((g, gi) => { h += `<div class="grp"><p>${esc(g.n)}</p><div class="opts">${g.o.map((o, i) => `<label><input type="radio" name="og${gi}" value="${esc(o.n)}"${i ? '' : ' checked'}>${esc(o.n)}${o.p ? ' +' + o.p : ''}</label>`).join('')}</div></div>`; });
   if (D.cats[it.cat].tops) h += `<div class="grp"><p>เพิ่มเติม (ไม่บังคับ)</p><div class="opts">${D.tops.filter(t => t.cat === D.cats[it.cat].name).map(t => `<label><input type="checkbox" name="ot" value="${esc(t.n)}">${esc(t.n)} +${t.p}</label>`).join('')}</div></div>`;
   $('optBody').innerHTML = h; $('optNote').value = ''; $('optErr').textContent = '';
   updOpt(); show('optSheet');
 }
+const pickG = () => (cur.g || []).map((g, gi) => (document.querySelector(`[name=og${gi}]:checked`) || {}).value || g.o[0].n);
 function updOpt() {
   const t = [...document.querySelectorAll('[name=ot]:checked')].map(x => x.value);
-  $('oQty').textContent = oq; $('oSum').textContent = baht(unit({ id: cur.id, t }) * oq);
+  $('oQty').textContent = oq; $('oSum').textContent = baht(unit({ id: cur.id, t, g: pickG() }) * oq);
 }
 $('optBody').addEventListener('change', updOpt);
 $('oMinus').onclick = () => { if (oq > 1) { oq--; updOpt(); } };
@@ -203,7 +214,7 @@ $('oPlus').onclick = () => { oq++; updOpt(); };
 $('optAdd').onclick = () => {
   const o = document.querySelector('[name=oo]:checked');
   const t = [...document.querySelectorAll('[name=ot]:checked')].map(x => x.value);
-  addLine({ id: cur.id, q: oq, o: o ? o.value : '', t, note: $('optNote').value.trim() });
+  addLine({ id: cur.id, q: oq, o: o ? o.value : '', g: pickG(), t, note: $('optNote').value.trim() });
   hide('optSheet');
 };
 
@@ -240,7 +251,7 @@ const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.get
 const today = new Date(); $('fDate').min = ymd(today);
 const nd = new Date(today); nd.setDate(nd.getDate() + 1); if (nd.getDay() === 2) nd.setDate(nd.getDate() + 1); $('fDate').value = ymd(nd);
 
-try { const s = JSON.parse(localStorage.getItem('nb-who') || '{}'); if (s.n) $('fName').value = s.n; if (s.p) $('fPhone').value = s.p; } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem('nb-who') || '{}'); if (s.n) $('fName').value = s.n; if (s.p) $('fPhone').value = s.p; if (s.t) $('fTable').value = s.t; } catch (e) {}
 const days = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
 
 $('form').addEventListener('submit', e => {
@@ -251,19 +262,20 @@ $('form').addEventListener('submit', e => {
   if (!cart.length) err = 'ยังไม่ได้เลือกเมนู';
   else if (!name) err = 'กรุณากรอกชื่อผู้จอง';
   else if (phone.length < 9) err = 'กรุณากรอกเบอร์โทรให้ครบ';
+  else if (!$('fTable').value.trim()) err = 'กรุณาเลือกโต๊ะหรือห้องที่ร้านยืนยันการจองแล้ว';
   else if (!ds || isNaN(date)) err = 'กรุณาเลือกวันที่จอง';
   else if (date < new Date(today.getFullYear(), today.getMonth(), today.getDate())) err = 'วันที่จองต้องไม่ใช่วันที่ผ่านมาแล้ว';
   else if (date.getDay() === 2) err = 'ร้านหยุดทุกวันอังคาร กรุณาเลือกวันอื่น';
   else if (!(pax >= 1)) err = 'กรุณากรอกจำนวนคน';
   $('fErr').textContent = err; if (err) return;
-  try { localStorage.setItem('nb-who', JSON.stringify({ n: name, p: $('fPhone').value.trim() })); } catch (e) {}
+  try { localStorage.setItem('nb-who', JSON.stringify({ n: name, p: $('fPhone').value.trim(), t: $('fTable').value.trim() })); } catch (e) {}
   $('subBtn').disabled = true; $('subBtn').textContent = 'กำลังส่งออเดอร์…';
   const payload = { name, phone: $('fPhone').value.trim(), date: ds, time: $('fTime').value, pax, note: $('fNote').value.trim(),
-    lines: cart.map(l => ({ id: l.id, q: l.q, o: l.o || '', t: l.t || [], note: l.note || '' })) };
+    table: $('fTable').value.trim(), lines: cart.map(l => ({ id: l.id, q: l.q, o: l.o || '', g: l.g || [], t: l.t || [], note: l.note || '' })) };
   google.script.run.withSuccessHandler(r => {
-    const txt = [`ออเดอร์ล่วงหน้า ${D.shop.name || ''} (${r.code})`, `ชื่อ: ${name}`, `โทร: ${payload.phone}`,
+    const txt = [r.code, `ออเดอร์ล่วงหน้า ${D.shop.name || ''}`, `ชื่อ: ${name}`, `โทร: ${payload.phone}`,
       `วันที่: วัน${days[date.getDay()]} ${date.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' })} เวลา ${payload.time} น.`,
-      `จำนวน: ${pax} คน`, '', ...r.lines.map(l => `- ${l.name}${l.opt ? ' (' + l.opt + ')' : ''}${l.tops ? ' +' + l.tops : ''} x${l.q} = ${l.sum} บาท`),
+      `โต๊ะ/ห้อง: ${payload.table}`, `จำนวน: ${pax} คน`, '', ...r.lines.map(l => `- ${l.name}${l.opt ? ' (' + l.opt + ')' : ''}${l.tops ? ' +' + l.tops : ''} x${l.q} = ${l.sum} บาท`),
       '', `รวม ${r.total.toLocaleString('th-TH')} บาท`, payload.note ? 'หมายเหตุ: ' + payload.note : ''].join('\n').trim();
     $('doneCode').textContent = r.code; $('sumText').textContent = txt; $('copyMsg').textContent = '';
     cart = []; save(); render();
@@ -273,6 +285,10 @@ $('form').addEventListener('submit', e => {
     $('fErr').textContent = (er && er.message || 'ส่งไม่สำเร็จ').replace(/^Error:\s*/, '') + ' ลองอีกครั้ง';
     $('subBtn').disabled = false; $('subBtn').textContent = 'ยืนยันออเดอร์';
   }).submitOrder(payload);
+});
+$('lineBtn').addEventListener('click', () => {
+  try { navigator.clipboard.writeText($('sumText').textContent).catch(() => {}); } catch (e) {}
+  $('copyMsg').textContent = 'คัดลอกออเดอร์แล้ว วางในแชท LINE ของร้านได้เลย';
 });
 $('copyBtn').onclick = async () => {
   try { await navigator.clipboard.writeText($('sumText').textContent); $('copyMsg').textContent = 'คัดลอกแล้ว นำไปวางในแชทร้านได้เลย'; }
@@ -299,6 +315,10 @@ function init(data) {
   for (let m = toMin(sh.open || '09:00'); m <= toMin(sh.last || '22:30'); m += 30) times += `<option>${pad(Math.floor(m / 60))}:${pad(m % 60)}</option>`;
   $('fTime').innerHTML = times;
   if ([...$('fTime').options].some(o => o.value === '18:00')) $('fTime').value = '18:00';
+  if ((D.tables || []).length) {
+    $('tblBox').innerHTML = '<select id="fTable" required><option value="">เลือกโต๊ะ / ห้อง</option>' + D.tables.map(t => `<option value="${esc(t.n)}">${esc(t.n)}${t.seats ? ' (' + esc(t.seats) + ' ที่นั่ง)' : ''}</option>`).join('') + '</select>';
+    try { const w = JSON.parse(localStorage.getItem('nb-who') || '{}'); if (w.t && D.tables.some(t => t.n === w.t)) $('fTable').value = w.t; } catch (e) {}
+  }
   chips(); render();
 }
 google.script.run.withSuccessHandler(init).withFailureHandler(() => { $('menu').innerHTML = '<p class="empty">โหลดเมนูไม่สำเร็จ กรุณารีเฟรชหน้า</p>'; }).getMenu();
