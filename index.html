@@ -338,7 +338,8 @@ let cart = [];
 const save = () => { try { localStorage.setItem('nb-cart', JSON.stringify(cart)); } catch (e) {} };
 const needsSheet = it => it.o || it.g || D.cats[it.cat].tops;
 const gp = l => (byId[l.id].g || []).reduce((s, g, i) => s + ((g.o.find(o => o.n === (l.g || [])[i]) || {}).p || 0), 0);
-const unit = l => byId[l.id].p + gp(l) + (l.t || []).reduce((s, n) => s + ((D.tops.find(t => t.n === n && t.cat === D.cats[byId[l.id].cat].name) || {}).p || 0), 0);
+const op = o => { const m = String(o || '').match(/\+\s*(\d+(?:\.\d+)?)\s*(?:บาท|฿|\.-)?\s*$/); return m ? Number(m[1]) : 0; }; // ตัวเลือกแบบ "ทะเล+20"
+const unit = l => byId[l.id].p + (byId[l.id].o ? op(l.o) : 0) + gp(l) + (l.t || []).reduce((s, n) => s + ((D.tops.find(t => t.n === n && t.cat === D.cats[byId[l.id].cat].name) || {}).p || 0), 0);
 const lineName = l => { const it = byId[l.id]; const x = [it.o ? l.o : '', ...(it.g ? l.g || [] : [])].filter(Boolean); return x.length ? it.n + ' — ' + x.join(', ') : it.n; };
 const lineSub = l => [l.t && l.t.length ? 'เพิ่ม ' + l.t.join(', ') : '', l.note ? 'หมายเหตุ: ' + l.note : ''].filter(Boolean).join(' · ');
 const qtyOf = id => cart.filter(l => l.id === id).reduce((s, l) => s + l.q, 0);
@@ -407,7 +408,8 @@ function openOpt(it) {
 const pickG = () => (cur.g || []).map((g, gi) => (document.querySelector(`[name=og${gi}]:checked`) || {}).value || g.o[0].n);
 function updOpt() {
   const t = [...document.querySelectorAll('[name=ot]:checked')].map(x => x.value);
-  $('oQty').textContent = oq; $('oSum').textContent = baht(unit({ id: cur.id, t, g: pickG() }) * oq);
+  const o = document.querySelector('[name=oo]:checked');
+  $('oQty').textContent = oq; $('oSum').textContent = baht(unit({ id: cur.id, o: o ? o.value : '', t, g: pickG() }) * oq);
 }
 $('optBody').addEventListener('change', updOpt);
 $('oMinus').onclick = () => { if (oq > 1) { oq--; updOpt(); } };
