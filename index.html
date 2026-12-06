@@ -493,8 +493,11 @@ $('form').addEventListener('submit', e => {
   }).submitOrder(payload);
 });
 $('lineBtn').addEventListener('click', () => {
+  // เปิดแชท LINE ของร้าน (@154glgok) พร้อมพิมพ์ข้อความออเดอร์ไว้ให้ ลูกค้ากดส่งได้เลย
+  // ในคอมพิวเตอร์ LINE เปิดแชทจากลิงก์ไม่ได้ จึงใช้ลิงก์เพิ่มเพื่อน (QR) เหมือนเดิม
+  $('lineBtn').href = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ? 'https://line.me/R/oaMessage/@154glgok/?' + encodeURIComponent($('sumText').textContent) : 'https://lin.ee/6jYTnW5';
   try { navigator.clipboard.writeText($('sumText').textContent).catch(() => {}); } catch (e) {}
-  $('copyMsg').textContent = 'คัดลอกออเดอร์แล้ว วางในแชท LINE ของร้านได้เลย';
+  $('copyMsg').textContent = 'กำลังเปิดแชท LINE ของร้าน กดส่งข้อความได้เลย (คัดลอกออเดอร์ไว้ให้แล้ว ถ้าข้อความไม่ขึ้นให้กดวาง)';
 });
 $('copyBtn').onclick = async () => {
   try { await navigator.clipboard.writeText($('sumText').textContent); $('copyMsg').textContent = 'คัดลอกแล้ว นำไปวางในแชทร้านได้เลย'; }
