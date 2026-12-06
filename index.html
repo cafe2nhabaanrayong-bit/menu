@@ -154,7 +154,11 @@ button{cursor:pointer}
 #adm .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
 #adm .sw.on{background:var(--green)}
 #adm .sw.on::after{left:25px}
-#adm .cathd{font-size:20px;margin:18px 0 8px}
+#adm .cathd{font-size:20px;margin:18px 0 8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#adm .mv{display:inline-flex;gap:4px}
+#adm .mv button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px;padding:0;color:var(--ink)}
+#adm .mv button:disabled{opacity:.3}
+#adm .cathd .mv button{font-size:15px}
 #adm .ti{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 #adm .dlg{position:fixed;inset:0;z-index:10;background:rgb(20 10 5/.5);display:none;align-items:flex-end;justify-content:center}
 #adm .dlg.open{display:flex}
@@ -166,6 +170,8 @@ button{cursor:pointer}
 #adm .f input,#adm .f select,#adm .f textarea{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
 #adm .f textarea{height:70px;padding:10px 12px}
 #adm .dk{display:grid;gap:18px}
+#adm .dno{margin:0 0 12px;font-size:15px}#adm .dno b{font-family:Kanit;color:var(--brown)}
+.doc .tt .no{margin-top:1mm}
 @media (min-width:1200px){#adm .wrap:has(#tab-doc:not([hidden])){max-width:1400px}#adm .dk{grid-template-columns:minmax(0,1fr) 560px;align-items:start}#adm .dprev{position:sticky;top:76px}}
 #adm .dbox{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:6px 14px 14px;margin:0 0 14px}
 #adm .dbox legend,#adm .dbox summary{font-family:Kanit;font-size:17px;padding:0 6px;cursor:pointer}
@@ -369,6 +375,7 @@ button{cursor:pointer}
           <span class="sp"></span>
           <select id="dSaved" aria-label="เอกสารที่บันทึกไว้"><option value="">เปิดเอกสารที่บันทึกไว้…</option></select>
         </div>
+        <p class="dno">เลขที่เอกสาร <b id="dNo">ออกให้อัตโนมัติเมื่อกดบันทึกหรือพิมพ์</b></p>
         <fieldset class="dbox"><legend>ลูกค้า</legend>
           <label class="f"><span>ชื่อลูกค้า / บริษัท</span><input id="dCust" placeholder="เช่น บริษัท ตัวอย่าง จำกัด"></label>
           <label class="f"><span>ที่อยู่</span><input id="dAddr"></label>
@@ -412,7 +419,7 @@ button{cursor:pointer}
           <span class="sp"></span>
           <button class="btn pri" type="button" id="dPrint">พิมพ์ / บันทึกเป็น PDF</button>
         </div>
-        <p class="mute">กดพิมพ์แล้วเลือกเครื่องพิมพ์ หรือเลือก "บันทึกเป็น PDF" ได้ · เอกสารที่บันทึกเก็บไว้ในเครื่องนี้</p>
+        <p class="mute">กดพิมพ์แล้วเลือกเครื่องพิมพ์ หรือเลือก "บันทึกเป็น PDF" ได้ · เอกสารบันทึกไว้ในแท็บ "เอกสาร" ของ Google Sheet เปิดจากเครื่องไหนก็ได้</p>
       </div>
       <div class="dprev"><p class="mute">ตัวอย่างเอกสาร</p><div class="dpwrap"><div id="dPreview"></div></div></div>
     </div>
@@ -780,15 +787,29 @@ function renderMenu() {
   $('mCatSel').innerHTML = M.cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') + '<option value="__new">+ สร้างหมวดใหม่…</option>';
   $('menuList').innerHTML = M.cats.map(c => {
     const l = M.menu.filter(m => m.cat === c && (!q || m.n.includes(q)));
-    return l.length ? `<h2 class="cathd">${esc(c)}</h2>` + l.map(m => `<div class="mi${m.active ? '' : ' off'}">
+    const mv = (attr, k, i, n) => q ? '' : `<span class="mv owner-only"><button type="button" ${attr}="${esc(k)}" data-dir="-1" ${i ? '' : 'disabled'} aria-label="เลื่อนขึ้น">↑</button><button type="button" ${attr}="${esc(k)}" data-dir="1" ${i < n - 1 ? '' : 'disabled'} aria-label="เลื่อนลง">↓</button></span>`;
+    return l.length ? `<h2 class="cathd"><span>${esc(c)}</span>${mv('data-mvc', c, M.cats.indexOf(c), M.cats.length)}</h2>` + l.map((m, mi) => `<div class="mi${m.active ? '' : ' off'}">
       <button type="button" class="pic${m.view ? ' has' : ''}" data-img="${esc(m.id)}" aria-label="แนบรูป ${esc(m.n)}" ${m.view ? `style="background-image:url('${esc(m.view)}')"` : ''}>${m.view ? '' : '+ รูป'}</button>
       <div><div class="nm">${esc(m.n)}</div><div class="mute">${esc([m.o, m.g].filter(Boolean).join(' · '))}</div></div>
       <span class="pr">${esc(m.p)}.-</span>
-      <span class="ed" style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><button type="button" class="so${m.active ? '' : ' out'}" data-sw="${esc(m.id)}" title="กดเพื่อสลับ มีขาย / หมด" aria-label="สถานะ ${esc(m.n)}">${m.active ? 'มีขาย' : 'หมด'}</button><button type="button" class="btn owner-only" data-ed="${esc(m.id)}">แก้ไข</button></span>
+      <span class="ed" style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><button type="button" class="so${m.active ? '' : ' out'}" data-sw="${esc(m.id)}" title="กดเพื่อสลับ มีขาย / หมด" aria-label="สถานะ ${esc(m.n)}">${m.active ? 'มีขาย' : 'หมด'}</button><button type="button" class="btn owner-only" data-ed="${esc(m.id)}">แก้ไข</button>${mv('data-mvi', m.id, mi, l.length)}</span>
     </div>`).join('') : '';
   }).join('') || '<p class="empty">ไม่พบเมนู</p>';
 }
 $('mq').oninput = renderMenu;
+// ปุ่มเลื่อนลำดับเมนู / หมวด (ลำดับในหน้าลูกค้าเรียงตามนี้)
+$('menuList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-mvi],[data-mvc]'); if (!b || b.disabled) return;
+  const kind = b.dataset.mvi ? 'item' : 'cat', key = b.dataset.mvi || b.dataset.mvc;
+  $('menuList').querySelectorAll('.mv button').forEach(x => x.disabled = true);
+  try {
+    const r = await call('moveMenu', kind, key, +b.dataset.dir);
+    r.menu.forEach(m => { if (m.view) m.view = String(m.view).replace('/menu/img/drinks/', '/menu/'); });
+    const y = b.getBoundingClientRect().top; M = r; renderMenu();
+    const nb = $('menuList').querySelector(`[${kind === 'item' ? 'data-mvi' : 'data-mvc'}="${CSS.escape(key)}"][data-dir="${b.dataset.dir}"]`);
+    if (nb) { scrollBy(0, nb.getBoundingClientRect().top - y); if (!nb.disabled) nb.focus(); }
+  } catch (er) { toast(er.message); renderMenu(); }
+});
 function openDlg(id) { $(id).classList.add('open'); $(id).querySelector('input').focus(); }
 function closeDlg(id) { $(id).classList.remove('open'); }
 document.querySelectorAll('.dlg').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) closeDlg(d.id); }));
@@ -929,7 +950,7 @@ function docHTML(d) {
   const tel = [d.tel ? 'โทร. ' + d.tel : '', d.tax ? 'เลขประจำตัวผู้เสียภาษีอากร : ' + d.tax : ''].filter(Boolean).join('  ');
   return `<div class="doc${d.lines.length > 14 ? ' tight' : ''}">${logo ? `<img class="lg" src="${logo}" alt="">` : ''}
   <div class="co"><b>${esc(c.c1)}</b><div>${esc(c.c2)}</div><div>${esc(c.c3)}</div></div>
-  <div class="tt"><h1>${esc(d.type)}</h1><div class="dt">วันที่<span>${esc(dShort(d.date))}</span></div></div>
+  <div class="tt"><h1>${esc(d.type)}</h1><div class="dt"><div>วันที่<span>${esc(dShort(d.date))}</span></div>${d.no ? `<div class="no">เลขที่<span>${esc(d.no)}</span></div>` : ''}</div></div>
   <div class="cu"><p class="c1">ขอเสนอราคาสินค้า / บริการ แก่ ${esc(d.cust)}</p>${d.addr ? `<p>${esc(d.addr)}</p>` : ''}${tel ? `<p>${esc(tel)}</p>` : ''}<p>รายละเอียดดังต่อไปนี้</p></div>
   <table><thead><tr><th>จำนวน</th><th>รายการ / Description</th><th>ราคาต่อหน่วย</th><th>จำนวนเงิน</th></tr></thead><tbody>
   ${rows}${blank}${sumRows}
@@ -955,6 +976,7 @@ function dScale() { const w = $('dPreview').parentElement.clientWidth - 24, px =
 addEventListener('resize', () => { if (!$('tab-doc').hidden) dScale(); });
 function dFill() {
   const c = co();
+  $('dNo').textContent = doc.no || 'ออกให้อัตโนมัติเมื่อกดบันทึกหรือพิมพ์';
   $('dType').value = doc.type; $('dDate').value = doc.date; $('dDue').value = doc.due || ''; $('dCust').value = doc.cust; $('dAddr').value = doc.addr; $('dTel').value = doc.tel; $('dTax').value = doc.tax;
   $('dDep').value = doc.dep; $('dVat').checked = doc.vat !== false; $('dNote').value = doc.note; $('dBy').value = doc.by || ''; $('dSigOn').checked = doc.sigOn !== false;
   $('dCo1').value = c.c1; $('dCo2').value = c.c2; $('dCo3').value = c.c3; dRender();
@@ -965,12 +987,14 @@ function dLists() {
   $('dMenuSel').innerHTML = '<option value="">+ เลือกเมนูอาหาร / เครื่องดื่ม</option>' + cats.map(c => `<optgroup label="${esc(c)}">${menu.filter(m => m.cat === c).map(m => `<option value="${esc(m.id)}">${esc(m.n)} (${m.p})</option>`).join('')}</optgroup>`).join('');
   $('dRoomSel').innerHTML = '<option value="">+ เลือกห้อง / โต๊ะ</option>' + ((M && M.tables) || []).map((t, i) => `<option value="${i}">${esc(t.n)}${t.seats ? ' (' + esc(t.seats) + ' ที่นั่ง)' : ''}</option>`).join('');
   $('dOrderSel').innerHTML = '<option value="">+ นำเข้าจากออเดอร์ลูกค้า</option>' + (orders || []).map((o, i) => `<option value="${i}">${esc(o.code)} · ${esc(o.name)} · ${esc(o.date)}</option>`).join('');
-  let saved = []; try { saved = JSON.parse(localStorage.getItem(DKS) || '[]'); } catch (e) {}
-  $('dSaved').innerHTML = '<option value="">เปิดเอกสารที่บันทึกไว้…</option>' + saved.map((s, i) => `<option value="${i}">${esc(s.type)} · ${esc(s.cust || '-')} · ${esc(dShort(s.date))}</option>`).join('');
+  const saved = dDocs;
+  $('dSaved').innerHTML = '<option value="">เปิดเอกสารที่บันทึกไว้…</option>' + saved.map((s, i) => `<option value="${i}">${esc(s.no || '')} · ${esc(s.type)} · ${esc(s.cust || '-')}</option>`).join('');
 }
+let dDocs = [];
+async function dLoadDocs() { try { dDocs = await call('listDocs'); } catch (e) { dDocs = []; } dLists(); }
 function docInit() {
   if (!doc) { try { doc = JSON.parse(localStorage.getItem(DK) || 'null'); } catch (e) {} if (!doc || !Array.isArray(doc.lines)) doc = blankDoc(); dFill(); }
-  dLists(); dScale();
+  dLists(); dScale(); dLoadDocs();
 }
 const addL = l => { doc.lines.push(l); dRender(); };
 $('dMenuSel').onchange = e => { const m = ((M && M.menu) || []).find(x => x.id === e.target.value); if (m) addL({ q: 1, d: m.n, u: m.p }); e.target.value = ''; };
@@ -989,6 +1013,7 @@ $('dLines').addEventListener('click', e => { const row = e.target.closest('.dl')
   else if (e.target.closest('[data-mv]')) { const j = i + +e.target.closest('[data-mv]').dataset.mv; if (j < 0 || j >= doc.lines.length) return; [doc.lines[i], doc.lines[j]] = [doc.lines[j], doc.lines[i]]; }
   else return; dRender(); });
 const dBind = (id, k, ev = 'input') => $(id).addEventListener(ev, () => { doc[k] = $(id).type === 'checkbox' ? $(id).checked : $(id).value; dCalc(); });
+$('dType').addEventListener('change', () => { if (doc.no) { doc.no = ''; $('dNo').textContent = 'เปลี่ยนประเภทแล้ว จะออกเลขที่ใหม่เมื่อกดบันทึกหรือพิมพ์'; } });
 [['dType', 'type', 'change'], ['dDate', 'date'], ['dCust', 'cust'], ['dAddr', 'addr'], ['dTel', 'tel'], ['dTax', 'tax'], ['dDep', 'dep'], ['dVat', 'vat', 'change'], ['dNote', 'note'], ['dBy', 'by'], ['dSigOn', 'sigOn', 'change']].forEach(a => dBind(...a));
 $('dDue').addEventListener('change', () => { doc.due = $('dDue').value; doc.note = doc.note.replace(/(ภายในวันที่\s*)(.*?)(\s+ธนาคาร|\n|$)/, (m, a, b, c) => a + dLong(doc.due) + c); $('dNote').value = doc.note; dCalc(); });
 ['dCo1', 'dCo2', 'dCo3'].forEach((id, i) => $(id).addEventListener('input', () => { const c = co(); c['c' + (i + 1)] = $(id).value; try { localStorage.setItem(DCO, JSON.stringify(c)); } catch (e) {} dCalc(); }));
@@ -999,10 +1024,16 @@ $('dSig').onchange = e => { const f = e.target.files[0]; if (!f) return; const r
 $('dSigDel').onclick = () => { try { localStorage.removeItem(DSIG); } catch (e) {} toast('ลบลายเซ็นแล้ว'); dCalc(); };
 $('dNew').onclick = () => { if (doc.lines.length && !confirmNew()) return; doc = blankDoc(); dFill(); };
 let newArm = 0; const confirmNew = () => { if (Date.now() - newArm < 4000) return true; newArm = Date.now(); toast('กด "เริ่มเอกสารใหม่" อีกครั้งเพื่อล้างเอกสารนี้'); return false; };
-$('dSave').onclick = () => { let s = []; try { s = JSON.parse(localStorage.getItem(DKS) || '[]'); } catch (e) {}
-  s.unshift(JSON.parse(JSON.stringify(doc))); s = s.slice(0, 50); try { localStorage.setItem(DKS, JSON.stringify(s)); toast('บันทึกเอกสารแล้ว'); } catch (e) { toast('บันทึกไม่สำเร็จ'); } dLists(); };
-$('dSaved').onchange = e => { let s = []; try { s = JSON.parse(localStorage.getItem(DKS) || '[]'); } catch (er) {} const d = s[+e.target.value]; e.target.value = ''; if (d) { doc = d; dFill(); toast('เปิดเอกสารแล้ว'); } };
-$('dPrint').onclick = () => {
+async function dStore() {
+  $('dSave').disabled = $('dPrint').disabled = true;
+  try { const r = await call('saveDoc', doc); doc.no = r.no; dFill(); dLoadDocs(); return true; }
+  catch (e) { toast('บันทึกไม่สำเร็จ: ' + e.message); return false; }
+  finally { $('dSave').disabled = $('dPrint').disabled = false; }
+}
+$('dSave').onclick = async () => { if (await dStore()) toast('บันทึกแล้ว เลขที่ ' + doc.no); };
+$('dSaved').onchange = e => { const d = dDocs[+e.target.value]; e.target.value = ''; if (d) { doc = JSON.parse(JSON.stringify(d)); dFill(); toast('เปิดเอกสาร ' + (doc.no || '') + ' แล้ว'); } };
+$('dPrint').onclick = async () => {
+  if (!(await dStore())) return;
   let pr = $('printRoot'); if (!pr) { pr = document.createElement('div'); pr.id = 'printRoot'; document.body.appendChild(pr); }
   pr.innerHTML = docHTML(doc); document.body.classList.add('pdoc');
   const t0 = document.title; document.title = doc.type + (doc.cust ? ' ' + doc.cust : '') + ' ' + doc.date;
