@@ -161,7 +161,7 @@ button{cursor:pointer}
 #adm .f{display:grid;gap:4px;margin-top:12px}
 #adm .f span{font-size:15px;font-weight:600}
 #adm .f small{color:var(--mute);font-size:13px}
-#adm .f input,#adm .f textarea{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+#adm .f input,#adm .f select,#adm .f textarea{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
 #adm .f textarea{height:70px;padding:10px 12px}
 #adm .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 #adm .row .btn{flex:1}
@@ -303,7 +303,8 @@ button{cursor:pointer}
 
 <div class="dlg" id="mDlg" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="pane">
   <h3 id="mTitle">แก้ไขเมนู</h3>
-  <label class="f"><span>หมวด</span><input id="mCat" list="catList" required><datalist id="catList"></datalist></label>
+  <label class="f"><span>หมวด (เปลี่ยนเพื่อย้ายหมวดได้)</span><select id="mCatSel"></select></label>
+  <label class="f" id="mCatNewWrap" hidden><span>ชื่อหมวดใหม่</span><input id="mCat" placeholder="เช่น ของหวาน"></label>
   <label class="f"><span>ชื่อเมนู</span><input id="mName" required></label>
   <label class="f"><span>ราคา (บาท)</span><input id="mPrice" type="number" inputmode="numeric" min="0"></label>
   <label class="f"><span>ตัวเลือก (เลือก 1 อย่าง)</span><input id="mOpt" placeholder="เช่น หมู, ไก่, กบ"><small>คั่นด้วยเครื่องหมาย , เว้นว่างถ้าไม่มี</small></label>
@@ -623,7 +624,7 @@ async function loadMenu() {
 }
 function renderMenu() {
   const q = $('mq').value.trim();
-  $('catList').innerHTML = M.cats.map(c => `<option value="${esc(c)}">`).join('');
+  $('mCatSel').innerHTML = M.cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') + '<option value="__new">+ สร้างหมวดใหม่…</option>';
   $('menuList').innerHTML = M.cats.map(c => {
     const l = M.menu.filter(m => m.cat === c && (!q || m.n.includes(q)));
     return l.length ? `<h2 class="cathd">${esc(c)}</h2>` + l.map(m => `<div class="mi${m.active ? '' : ' off'}">
@@ -639,10 +640,18 @@ function openDlg(id) { $(id).classList.add('open'); $(id).querySelector('input')
 function closeDlg(id) { $(id).classList.remove('open'); }
 document.querySelectorAll('.dlg').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) closeDlg(d.id); }));
 document.addEventListener('keydown', e => { const d = document.querySelector('.dlg.open'); if (e.key === 'Escape' && d) closeDlg(d.id); });
+function setCat(c) {
+  const known = M.cats.indexOf(c) >= 0;
+  $('mCatSel').value = known ? c : '__new'; $('mCat').value = c; $('mCatNewWrap').hidden = known;
+}
+$('mCatSel').addEventListener('change', () => {
+  const v = $('mCatSel').value, isNew = v === '__new';
+  $('mCatNewWrap').hidden = !isNew; $('mCat').value = isNew ? '' : v; if (isNew) $('mCat').focus();
+});
 function editMenu(m) {
   editId = m ? m.id : null;
   $('mTitle').textContent = m ? 'แก้ไขเมนู' : 'เพิ่มเมนูใหม่';
-  $('mCat').value = m ? m.cat : ($('mq').value ? '' : M.cats[0] || ''); $('mName').value = m ? m.n : ''; $('mPrice').value = m ? m.p : '';
+  setCat(m ? m.cat : M.cats[0] || ''); $('mName').value = m ? m.n : ''; $('mPrice').value = m ? m.p : '';
   $('mOpt').value = m ? m.o : ''; $('mGrp').value = m ? m.g : ''; $('mOn').checked = m ? m.active : true;
   $('mDel').hidden = !m; $('mDel').textContent = 'ลบเมนู'; $('mDel').dataset.arm = ''; $('mErr').textContent = '';
   openDlg('mDlg');
