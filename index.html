@@ -70,6 +70,7 @@ button{cursor:pointer}
 #cust .basket button{pointer-events:auto;display:flex;justify-content:space-between;align-items:center;width:100%;max-width:728px;margin:0 auto;height:56px;border:0;border-radius:28px;background:var(--brown);color:#fff;padding:0 22px;font-family:Kanit;font-size:18px;box-shadow:0 8px 20px rgb(60 30 10/.35);transform:translateY(120%);transition:transform .25s}
 #cust .basket.show button{transform:none}
 #cust footer{padding:40px 0 120px;color:var(--mute);font-size:14px;text-align:center}
+#cust main#menu{padding-bottom:140px}
 #cust .sh{position:fixed;inset:0;z-index:10;display:none;background:rgb(20 10 5/.5)}
 #cust .sh.open{display:flex;align-items:flex-end;justify-content:center}
 #cust .pane{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
@@ -206,7 +207,6 @@ button{cursor:pointer}
  <div class="crumb" id="crumb" hidden><button type="button" id="backCats">← ทุกหมวด</button><b id="crumbName"></b></div>
 </div></div>
 <main class="wrap" id="menu"><p class="empty">กำลังโหลดเมนู…</p></main>
-<footer class="wrap">ราคาเป็นบาท · ร้านจะโทรยืนยันออเดอร์อีกครั้ง</footer>
 <div class="basket" id="basket"><button id="openCart" type="button"><span id="bCount">0 รายการ</span><span>ดูออเดอร์ · <span id="bTotal">฿0</span></span></button></div>
 
 <div class="sh" id="optSheet" role="dialog" aria-modal="true" aria-labelledby="optTitle"><div class="pane">
