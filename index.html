@@ -308,6 +308,8 @@ mo2.observe($('menu'), { childList: true });
 
 function init(data) {
   D = data; byId = {};
+  const fixImg = u => u ? String(u).replace('/menu/img/drinks/', '/menu/') : u; // รูปเครื่องดื่มอยู่ที่โฟลเดอร์หลักของ repo
+  D.cats.forEach(c => c.items.forEach(it => { if (it.img) it.img = fixImg(it.img); }));
   D.cats.forEach((c, ci) => c.items.forEach(it => { it.cat = ci; byId[it.id] = it; }));
   try { cart = JSON.parse(localStorage.getItem('nb-cart') || '[]').filter(l => byId[l.id] && !byId[l.id].off); } catch (e) {}
   const sh = D.shop || {};

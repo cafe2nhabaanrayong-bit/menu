@@ -230,7 +230,7 @@ $('reload').onclick = loadOrders;
 // ---------- menu ----------
 let M = { menu: [], cats: [], tables: [] }, editId = null;
 async function loadMenu() {
-  try { M = await call('adminMenu'); renderMenu(); renderTables(); }
+  try { M = await call('adminMenu'); M.menu.forEach(m => { if (m.view) m.view = String(m.view).replace('/menu/img/drinks/', '/menu/'); }); renderMenu(); renderTables(); }
   catch (e) { $('menuList').innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
 }
 function renderMenu() {
