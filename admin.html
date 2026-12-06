@@ -60,6 +60,8 @@ button{cursor:pointer}
 .empty{padding:40px 0;text-align:center;color:var(--mute)}
 .mi{display:grid;grid-template-columns:72px minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .mi.off{opacity:.6}
+.so{border:0;border-radius:16px;padding:7px 14px;font:inherit;font-weight:600;min-width:72px;cursor:pointer;background:#e3f3e6;color:#1f7a3a}
+.so.out{background:#fde4e1;color:#c0392b}
 .pic{width:72px;height:72px;border-radius:12px;border:1px dashed var(--line);background:var(--soft) center/cover no-repeat;display:grid;place-items:center;color:var(--mute);font-size:13px;padding:0;position:relative}
 .pic.has{border-style:solid}
 .pic.busy::after{content:"กำลังอัปโหลด";position:absolute;inset:0;display:grid;place-items:center;background:rgb(0 0 0/.55);color:#fff;border-radius:12px;font-size:12px}
@@ -122,10 +124,9 @@ button{cursor:pointer}
   <section id="tab-menu" hidden>
     <div class="bar">
       <input class="in" id="mq" type="search" placeholder="ค้นหาเมนู" aria-label="ค้นหาเมนู" style="flex:1">
-      <button class="btn" type="button" id="heroBtn">รูปหน้าปก</button>
       <button class="btn pri" type="button" id="addMenu">+ เพิ่มเมนู</button>
     </div>
-    <p class="mute">แตะกล่องรูปเพื่อแนบหรือเปลี่ยนรูป · สวิตช์เขียว = เปิดขาย</p>
+    <p class="mute">แตะกล่องรูปเพื่อแนบหรือเปลี่ยนรูป · กดปุ่ม มีขาย / หมด เพื่อสลับสถานะ</p>
     <div id="menuList"></div>
   </section>
 
@@ -143,7 +144,7 @@ button{cursor:pointer}
   <label class="f"><span>ราคา (บาท)</span><input id="mPrice" type="number" inputmode="numeric" min="0"></label>
   <label class="f"><span>ตัวเลือก (เลือก 1 อย่าง)</span><input id="mOpt" placeholder="เช่น หมู, ไก่, กบ"><small>คั่นด้วยเครื่องหมาย , เว้นว่างถ้าไม่มี</small></label>
   <label class="f"><span>ตัวเลือกเพิ่ม</span><input id="mGrp" placeholder="ภาชนะ: ถ้วย, หม้อ+91 | น้ำซุป: น้ำข้น, น้ำใส"><small>รูปแบบ ชื่อกลุ่ม: ตัวเลือก, ตัวเลือก+ราคาเพิ่ม | กลุ่มถัดไป</small></label>
-  <label class="chk" style="margin-top:10px"><input type="checkbox" id="mOn" checked>เปิดขาย</label>
+  <label class="chk" style="margin-top:10px"><input type="checkbox" id="mOn" checked>มีขาย (ไม่ติ๊ก = หมด)</label>
   <div class="err" id="mErr" role="alert"></div>
   <div class="row"><button class="btn dan" type="button" id="mDel">ลบเมนู</button><button class="btn" type="button" data-close>ยกเลิก</button><button class="btn pri" type="button" id="mSave">บันทึก</button></div>
 </div></div>
@@ -241,7 +242,7 @@ function renderMenu() {
       <button type="button" class="pic${m.view ? ' has' : ''}" data-img="${esc(m.id)}" aria-label="แนบรูป ${esc(m.n)}" ${m.view ? `style="background-image:url('${esc(m.view)}')"` : ''}>${m.view ? '' : '+ รูป'}</button>
       <div><div class="nm">${esc(m.n)}</div><div class="mute">${esc([m.o, m.g].filter(Boolean).join(' · '))}</div></div>
       <span class="pr">${esc(m.p)}.-</span>
-      <span class="ed" style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><button type="button" class="sw${m.active ? ' on' : ''}" data-sw="${esc(m.id)}" aria-label="เปิดขาย ${esc(m.n)}" aria-pressed="${m.active}"></button><button type="button" class="btn" data-ed="${esc(m.id)}">แก้ไข</button></span>
+      <span class="ed" style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><button type="button" class="so${m.active ? '' : ' out'}" data-sw="${esc(m.id)}" title="กดเพื่อสลับ มีขาย / หมด" aria-label="สถานะ ${esc(m.n)}">${m.active ? 'มีขาย' : 'หมด'}</button><button type="button" class="btn" data-ed="${esc(m.id)}">แก้ไข</button></span>
     </div>`).join('') : '';
   }).join('') || '<p class="empty">ไม่พบเมนู</p>';
 }
@@ -264,7 +265,7 @@ $('menuList').addEventListener('click', async e => {
   if (ed) editMenu(M.menu.find(m => m.id === ed.dataset.ed));
   if (sw) {
     const m = M.menu.find(x => x.id === sw.dataset.sw); m.active = !m.active; renderMenu();
-    try { await call('setMenuActive', m.id, m.active); toast(m.n + (m.active ? ' เปิดขาย' : ' ปิดขาย')); } catch (er) { m.active = !m.active; renderMenu(); toast(er.message); }
+    try { await call('setMenuActive', m.id, m.active); toast(m.n + (m.active ? ' มีขาย' : ' หมด')); } catch (er) { m.active = !m.active; renderMenu(); toast(er.message); }
   }
   if (im) { imgTarget = im.dataset.img; $('file').value = ''; $('file').click(); }
 });
@@ -282,7 +283,6 @@ $('mDel').onclick = async () => {
 
 // ---------- images ----------
 let imgTarget = null;
-$('heroBtn').onclick = () => { imgTarget = 'hero'; $('file').value = ''; $('file').click(); };
 function shrink(file, max) {
   return new Promise((ok, no) => {
     const img = new Image(), url = URL.createObjectURL(file);
