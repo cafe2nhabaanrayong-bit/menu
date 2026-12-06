@@ -32,7 +32,7 @@ button{cursor:pointer}
 #cust .note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0 4px;font-size:15px}
 #cust .bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);padding:10px 0 8px;border-bottom:1px solid var(--line)}
 #cust .search{width:100%;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-size:16px}
-#cust .crumb[hidden]{display:none}
+#cust .crumb[hidden],#cust [hidden]{display:none!important}
 #cust .crumb{display:flex;align-items:center;gap:10px;padding-top:8px}
 #cust .crumb button{height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-family:Kanit;font-weight:500;color:var(--brown);flex:none}
 #cust .crumb b{font-family:Kanit;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -238,16 +238,18 @@ button{cursor:pointer}
    <label class="f"><span>หมายเหตุเพิ่มเติม</span><textarea id="fNote" placeholder="เช่น ขอให้เสิร์ฟพร้อมกันตอนมาถึง, มีเด็กเล็ก"></textarea></label>
    <div class="err" id="fErr" role="alert"></div>
    <button class="big" type="submit" id="subBtn">ยืนยันออเดอร์</button>
+   <button class="big alt" type="button" id="draftBtn">บันทึกไว้ก่อน (ยังไม่ส่ง)</button>
+   <div class="err" id="draftMsg" role="status"></div>
   </form>
  </div>
  <div id="doneView" hidden>
-  <h3>ส่งออเดอร์ถึงร้านแล้ว</h3>
-  <p>รหัสออเดอร์ <b class="k" id="doneCode"></b> ร้านได้รับออเดอร์ในระบบแล้ว ถ้าต้องการแจ้งร้านทาง LINE ด้วย กดปุ่มด้านล่าง ระบบจะคัดลอกสรุปออเดอร์ให้ แล้ววางในแชทร้านได้เลย</p>
+  <h3>อีกขั้นตอนเดียว: กดส่งทาง LINE</h3>
+  <p>รหัสออเดอร์ <b class="k" id="doneCode"></b> บันทึกเข้าระบบแล้ว <b>กรุณากดปุ่ม "ส่งทาง LINE" ทุกครั้ง</b> แล้วกดส่งข้อความในแชทร้าน เพื่อยืนยันออเดอร์กับร้าน</p>
   <div class="sum" id="sumText"></div>
   <a class="big line" id="lineBtn" href="https://lin.ee/6jYTnW5" target="_blank" rel="noopener">ส่งทาง LINE</a>
   <button class="big alt" type="button" id="copyBtn">คัดลอกสรุปออเดอร์</button>
   <div class="err" id="copyMsg" role="status"></div>
-  <button class="big" type="button" id="newBtn">สั่งออเดอร์ใหม่</button>
+  <button class="big" type="button" id="newBtn" hidden>เสร็จแล้ว / สั่งออเดอร์ใหม่</button>
  </div>
 </div></div>
 </div>
@@ -432,7 +434,8 @@ $('q').addEventListener('input', render);
 // sheets
 let lastFocus = null;
 function show(id) { lastFocus = document.activeElement; $(id).classList.add('open'); document.body.style.overflow = 'hidden'; $(id).querySelector('.x').focus(); }
-function hide(id) { $(id).classList.remove('open'); if (!document.querySelector('.sh.open')) document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
+const lineLock = id => id === 'cartSheet' && !$('doneView').hidden && $('newBtn').hidden; // ต้องกดส่งทาง LINE ก่อนปิด
+function hide(id) { if (lineLock(id)) { $('copyMsg').textContent = 'กรุณากด "ส่งทาง LINE" ก่อนปิดหน้านี้'; return; } $(id).classList.remove('open'); if (!document.querySelector('.sh.open')) document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
 document.querySelectorAll('.sh').forEach(s => s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-close]')) hide(s.id); }));
 document.addEventListener('keydown', e => { const o = document.querySelector('.sh.open'); if (e.key === 'Escape' && o) hide(o.id); });
 
@@ -483,7 +486,9 @@ $('form').addEventListener('submit', e => {
       `วันที่: วัน${days[date.getDay()]} ${date.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' })} เวลา ${payload.time} น.`,
       `โต๊ะ/ห้อง: ${payload.table}`, `จำนวน: ${pax} คน`, '', ...r.lines.map(l => `- ${l.name}${l.opt ? ' (' + l.opt + ')' : ''}${l.tops ? ' +' + l.tops : ''} x${l.q} = ${l.sum} บาท`),
       '', `รวม ${r.total.toLocaleString('th-TH')} บาท`, payload.note ? 'หมายเหตุ: ' + payload.note : ''].join('\n').trim();
-    $('doneCode').textContent = r.code; $('sumText').textContent = txt; $('copyMsg').textContent = '';
+    showDone(r.code, txt);
+    try { localStorage.setItem('nb-pending', JSON.stringify({ code: r.code, txt })); localStorage.removeItem('nb-draft'); } catch (e) {}
+    $('fNote').value = ''; $('draftMsg').textContent = '';
     cart = []; save(); render();
     $('cartView').hidden = true; $('doneView').hidden = false; $('cartSheet').querySelector('.pane').scrollTop = 0;
     $('subBtn').disabled = false; $('subBtn').textContent = 'ยืนยันออเดอร์';
@@ -498,12 +503,37 @@ $('lineBtn').addEventListener('click', () => {
   $('lineBtn').href = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ? 'https://line.me/R/oaMessage/@154glgok/?' + encodeURIComponent($('sumText').textContent) : 'https://lin.ee/6jYTnW5';
   try { navigator.clipboard.writeText($('sumText').textContent).catch(() => {}); } catch (e) {}
   $('copyMsg').textContent = 'กำลังเปิดแชท LINE ของร้าน กดส่งข้อความได้เลย (คัดลอกออเดอร์ไว้ให้แล้ว ถ้าข้อความไม่ขึ้นให้กดวาง)';
+  $('newBtn').hidden = false; $('cartSheet').querySelector('.x').hidden = false;
+  try { localStorage.removeItem('nb-pending'); } catch (e) {}
 });
+function showDone(code, txt) {
+  $('doneCode').textContent = code; $('sumText').textContent = txt; $('copyMsg').textContent = '';
+  $('newBtn').hidden = true; $('cartSheet').querySelector('.x').hidden = true;
+  $('cartView').hidden = true; $('doneView').hidden = false; $('cartSheet').querySelector('.pane').scrollTop = 0;
+}
+// บันทึกไว้ก่อน: เก็บรายการและข้อมูลที่กรอกไว้ในเครื่องนี้ กลับมาแก้ไขแล้วค่อยกดยืนยันภายหลัง
+$('draftBtn').onclick = () => {
+  if (!cart.length) { $('draftMsg').textContent = 'ยังไม่มีรายการให้บันทึก'; return; }
+  const d = { n: $('fName').value, p: $('fPhone').value, t: $('fTable').value, d: $('fDate').value, tm: $('fTime').value, x: $('fPax').value, note: $('fNote').value };
+  try { localStorage.setItem('nb-draft', JSON.stringify(d)); save(); } catch (e) {}
+  $('draftMsg').textContent = 'บันทึกแล้ว ยังไม่ได้ส่งให้ร้าน กลับมาแก้ไขเมนูแล้วกด "ยืนยันออเดอร์" ได้ทุกเมื่อ (เปิดจากเครื่องนี้)';
+  setTimeout(() => { if ($('cartSheet').classList.contains('open') && $('cartView').hidden === false) hide('cartSheet'); render(); }, 1500);
+};
 $('copyBtn').onclick = async () => {
   try { await navigator.clipboard.writeText($('sumText').textContent); $('copyMsg').textContent = 'คัดลอกแล้ว นำไปวางในแชทร้านได้เลย'; }
   catch (e) { const r = document.createRange(); r.selectNodeContents($('sumText')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('copyMsg').textContent = 'เลือกข้อความไว้ให้แล้ว กดค้างเพื่อคัดลอก'; }
 };
 $('newBtn').onclick = () => { $('fNote').value = ''; hide('cartSheet'); };
+function restoreDraft() {
+  let d = null; try { d = JSON.parse(localStorage.getItem('nb-draft') || 'null'); } catch (e) {}
+  if (!d) return;
+  const set = (id, v) => { if (v != null && v !== '') { $(id).value = v; } };
+  set('fName', d.n); set('fPhone', d.p); set('fPax', d.x); set('fNote', d.note);
+  if (d.d && d.d >= $('fDate').min) set('fDate', d.d);
+  if (d.tm && [...$('fTime').options].some(o => o.value === d.tm)) $('fTime').value = d.tm;
+  if (d.t) { const t = $('fTable'); if (t.tagName !== 'SELECT' || [...t.options].some(o => o.value === d.t)) t.value = d.t; }
+  if (cart.length) $('draftMsg').textContent = 'มีออเดอร์ที่บันทึกไว้ (ยังไม่ได้ส่ง) แก้ไขแล้วกด "ยืนยันออเดอร์" เพื่อส่งให้ร้าน';
+}
 
 
 function init(data) {
@@ -525,6 +555,8 @@ function init(data) {
     $('tblBox').innerHTML = '<select id="fTable" required><option value="">เลือกโต๊ะ / ห้อง</option>' + D.tables.map(t => `<option value="${esc(t.n)}">${esc(t.n)}${t.seats ? ' (' + esc(t.seats) + ' ที่นั่ง)' : ''}</option>`).join('') + '</select>';
     try { const w = JSON.parse(localStorage.getItem('nb-who') || '{}'); if (w.t && D.tables.some(t => t.n === w.t)) $('fTable').value = w.t; } catch (e) {}
   }
+  restoreDraft();
+  try { const pd = JSON.parse(localStorage.getItem('nb-pending') || 'null'); if (pd && pd.code) { showDone(pd.code, pd.txt); show('cartSheet'); } } catch (e) {}
   if (sh.leadHours) { $('leadHint').textContent = 'สั่งล่วงหน้าอย่างน้อย ' + sh.leadHours + ' ชั่วโมงก่อนเวลาจอง'; $('leadHint').hidden = false; }
   render();
 }
