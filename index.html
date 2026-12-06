@@ -106,8 +106,10 @@ button{cursor:pointer}
 #adm .wrap{max-width:900px;margin:0 auto;padding:0 16px}
 #adm .top{position:sticky;top:0;z-index:5;background:var(--brown);color:#fff}
 #adm .top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
-#adm .top h1{font-size:20px;margin:0;flex:1}
-#adm .tabs{display:flex;gap:6px}
+#adm .top h1{font-size:20px;margin:0;flex:1;min-width:max-content}
+#adm .tabs{display:flex;gap:6px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+#adm .tabs button{white-space:nowrap;flex:none}
+#adm #dDate{min-width:150px}
 #adm .tabs button{height:40px;border:0;border-radius:20px;padding:0 16px;background:rgb(255 255 255/.15);color:#fff;font-family:Kanit}
 #adm .tabs button.on{background:#fff;color:var(--brown)}
 #adm .badge{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;font-size:13px;margin-left:6px;padding:0 6px}
@@ -163,6 +165,62 @@ button{cursor:pointer}
 #adm .f small{color:var(--mute);font-size:13px}
 #adm .f input,#adm .f select,#adm .f textarea{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
 #adm .f textarea{height:70px;padding:10px 12px}
+#adm .dk{display:grid;gap:18px}
+@media (min-width:1200px){#adm .wrap:has(#tab-doc:not([hidden])){max-width:1400px}#adm .dk{grid-template-columns:minmax(0,1fr) 560px;align-items:start}#adm .dprev{position:sticky;top:76px}}
+#adm .dbox{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:6px 14px 14px;margin:0 0 14px}
+#adm .dbox legend,#adm .dbox summary{font-family:Kanit;font-size:17px;padding:0 6px;cursor:pointer}
+#adm details.dbox{padding-top:12px}
+#adm .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#adm .dadd{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
+#adm .dadd select{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:15px;max-width:100%}
+#adm .dl{display:grid;grid-template-columns:70px minmax(0,1fr) 110px 100px auto;gap:6px;align-items:center;margin-bottom:6px}
+#adm .dl input{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 8px;font-size:15px;min-width:0}
+#adm .dl.hd input.dd{font-weight:600}
+#adm .dl .am{text-align:right;font-family:Kanit;font-size:15px}
+#adm .dl .ic{display:flex;gap:2px}
+#adm .dl .ic button{width:32px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0;font-size:15px}
+#adm .dlh{display:grid;grid-template-columns:70px minmax(0,1fr) 110px 100px 104px;gap:6px;font-size:13px;color:var(--mute);margin-bottom:4px}
+#adm .dsum{margin-top:10px;text-align:right;line-height:1.8}
+#adm .dsum b{font-family:Kanit;font-size:20px}
+#adm .lnk2{border:0;background:none;color:var(--red);text-decoration:underline;font:inherit;font-size:14px;margin-left:8px;padding:0}
+#adm .dpwrap{overflow:auto;background:#888;border-radius:12px;padding:12px}
+#adm .dpwrap .doc{transform:scale(var(--ds,.68));transform-origin:top left;margin-bottom:calc((var(--ds,.68) - 1) * 297mm)}
+@media (max-width:640px){#adm .dl{grid-template-columns:54px minmax(0,1fr) 84px;}#adm .dl .am{display:none}#adm .dlh{display:none}#adm .row2{grid-template-columns:1fr}}
+.doc{width:210mm;min-height:297mm;background:#fff;color:#000;font-family:Sarabun,Tahoma,sans-serif;font-size:12.5pt;line-height:1.45;padding:12mm 15mm 12mm;box-sizing:border-box}
+.doc .lg{display:block;height:19mm;margin:0 auto 1.5mm}
+.doc .co{text-align:center}
+.doc .co b{font-size:15pt}
+.doc .co div{font-size:11.5pt}
+.doc .tt{display:flex;justify-content:space-between;align-items:flex-end;margin:3.5mm 0 1.5mm}
+.doc .tt h1{font-family:Sarabun,Tahoma,sans-serif;font-size:22pt;font-weight:700;margin:0 0 0 10mm}
+.doc .tt .dt span{display:inline-block;min-width:32mm;border-bottom:1px dotted #000;text-align:center;margin-left:3mm}
+.doc .cu p{margin:.8mm 0}
+.doc .cu .c1{padding-left:12mm}
+.doc table{width:100%;border-collapse:collapse;margin-top:2mm;font-size:11.5pt}
+.doc th,.doc td{border:1px solid #999;padding:.8mm 2mm;height:5.6mm;vertical-align:middle}
+.doc th{font-weight:700;text-align:center}
+.doc.tight th,.doc.tight td{height:5mm;padding-top:.4mm;padding-bottom:.4mm}
+.doc.tight table{font-size:10.5pt;line-height:1.25}.doc.tight .sg{margin-top:3mm}.doc.tight .sg .ln{height:11mm}.doc.tight .lg{height:16mm}
+.doc td.q{text-align:center;width:13%}
+.doc td.u,.doc td.a{text-align:right;width:18%}
+.doc td.lb{text-align:right}
+.doc td.red{color:#e00}
+.doc td.nt{line-height:1.45;font-size:11pt}
+.doc td.big{font-size:15pt;font-weight:700;text-align:center}
+.doc td.cn{text-align:center}
+.doc .sg{display:flex;justify-content:space-between;margin-top:7mm;text-align:center;break-inside:avoid}
+.doc .sg>div{width:48mm}
+.doc .sg .ln{height:14mm;border-bottom:1px dotted #000;display:flex;align-items:flex-end;justify-content:center}
+.doc .sg img{max-height:13mm;max-width:46mm}
+#printRoot{display:none}
+@media print{
+  @page{size:A4;margin:9mm 0}
+  html,body.pdoc{background:#fff!important}
+  body.pdoc>*:not(#printRoot){display:none!important}
+  body.pdoc #printRoot{display:block}
+  body.pdoc .doc{min-height:0;padding-top:2mm;padding-bottom:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
 #adm .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 #adm .row .btn{flex:1}
 #adm .err{color:var(--red);font-size:14px;min-height:1.2em;margin-top:8px}
@@ -270,6 +328,7 @@ button{cursor:pointer}
     <button type="button" data-tab="orders" class="on">ออเดอร์<span class="badge" id="pend" hidden></span></button>
     <button type="button" data-tab="menu">จัดการเมนู</button>
     <button type="button" data-tab="tables" class="owner-only">จัดการโต๊ะ</button>
+    <button type="button" data-tab="doc" class="owner-only">ใบเสนอราคา / ใบแจ้งหนี้</button>
   </nav>
   <button type="button" class="lnk" data-back>หน้าลูกค้า</button>
   <button type="button" class="lnk" id="logout">ออกจากระบบ</button>
@@ -299,6 +358,64 @@ button{cursor:pointer}
   <section id="tab-tables" hidden>
     <div class="bar"><span class="mute sp">ลูกค้าจะเลือกโต๊ะ/ห้องจากรายการที่เปิดใช้อยู่</span><button class="btn pri" type="button" id="addTable">+ เพิ่มโต๊ะ/ห้อง</button></div>
     <div id="tableList"></div>
+  </section>
+
+  <section id="tab-doc" hidden>
+    <div class="dk">
+      <div class="dform">
+        <div class="bar" style="padding-top:0">
+          <select id="dType" aria-label="ประเภทเอกสาร"><option>ใบเสนอราคา</option><option>ใบแจ้งหนี้</option></select>
+          <label class="chk">วันที่ <input class="in" type="date" id="dDate"></label>
+          <span class="sp"></span>
+          <select id="dSaved" aria-label="เอกสารที่บันทึกไว้"><option value="">เปิดเอกสารที่บันทึกไว้…</option></select>
+        </div>
+        <fieldset class="dbox"><legend>ลูกค้า</legend>
+          <label class="f"><span>ชื่อลูกค้า / บริษัท</span><input id="dCust" placeholder="เช่น บริษัท ตัวอย่าง จำกัด"></label>
+          <label class="f"><span>ที่อยู่</span><input id="dAddr"></label>
+          <div class="row2">
+            <label class="f"><span>โทร / ผู้ติดต่อ</span><input id="dTel" placeholder="081-xxx-xxxx คุณ…"></label>
+            <label class="f"><span>เลขประจำตัวผู้เสียภาษี</span><input id="dTax" placeholder="0107… (สำนักงานใหญ่)"></label>
+          </div>
+        </fieldset>
+        <fieldset class="dbox"><legend>รายการ</legend>
+          <div class="dadd">
+            <select id="dMenuSel" aria-label="เลือกเมนู"><option value="">+ เลือกเมนูอาหาร / เครื่องดื่ม</option></select>
+            <select id="dRoomSel" aria-label="เลือกห้อง"><option value="">+ เลือกห้อง / โต๊ะ</option></select>
+            <select id="dOrderSel" aria-label="นำเข้าจากออเดอร์"><option value="">+ นำเข้าจากออเดอร์ลูกค้า</option></select>
+            <button class="btn" type="button" id="dAddLine">+ พิมพ์รายการเอง</button>
+            <button class="btn" type="button" id="dAddHead">+ หัวข้อ (ไม่มีราคา)</button>
+          </div>
+          <div id="dLines"></div>
+          <div class="row2">
+            <label class="f"><span>หักมัดจำ (บาท)</span><input id="dDep" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
+            <label class="chk" style="margin-top:28px"><input type="checkbox" id="dVat" checked>คิด VAT 7% (ราคาในรายการยังไม่รวม VAT)</label>
+          </div>
+          <div class="dsum" id="dSum"></div>
+        </fieldset>
+        <fieldset class="dbox"><legend>หมายเหตุและผู้เสนอราคา</legend>
+          <label class="f"><span>กำหนดชำระภายในวันที่</span><input id="dDue" type="date"></label>
+          <label class="f"><span>หมายเหตุ (แต่ละบรรทัด)</span><textarea id="dNote" style="height:96px"></textarea></label>
+          <div class="row2">
+            <label class="f"><span>ชื่อผู้เสนอราคา (ใต้ลายเซ็น ถ้ามี)</span><input id="dBy"></label>
+            <label class="f"><span>ลายเซ็น (รูป เก็บไว้ในเครื่องนี้)</span><input id="dSig" type="file" accept="image/*"></label>
+          </div>
+          <label class="chk"><input type="checkbox" id="dSigOn" checked>ใส่ลายเซ็นในเอกสาร <button class="lnk2" type="button" id="dSigDel">ลบลายเซ็น</button></label>
+        </fieldset>
+        <details class="dbox"><summary>ข้อมูลบริษัท (หัวเอกสาร)</summary>
+          <label class="f"><span>ชื่อบริษัท</span><input id="dCo1"></label>
+          <label class="f"><span>ที่อยู่ / โทร</span><input id="dCo2"></label>
+          <label class="f"><span>เลขประจำตัวผู้เสียภาษี</span><input id="dCo3"></label>
+        </details>
+        <div class="bar">
+          <button class="btn" type="button" id="dNew">เริ่มเอกสารใหม่</button>
+          <button class="btn" type="button" id="dSave">บันทึกเอกสาร</button>
+          <span class="sp"></span>
+          <button class="btn pri" type="button" id="dPrint">พิมพ์ / บันทึกเป็น PDF</button>
+        </div>
+        <p class="mute">กดพิมพ์แล้วเลือกเครื่องพิมพ์ หรือเลือก "บันทึกเป็น PDF" ได้ · เอกสารที่บันทึกเก็บไว้ในเครื่องนี้</p>
+      </div>
+      <div class="dprev"><p class="mute">ตัวอย่างเอกสาร</p><div class="dpwrap"><div id="dPreview"></div></div></div>
+    </div>
   </section>
 </main>
 </div>
@@ -582,7 +699,7 @@ async function enter() {
     try { sessionStorage.setItem('nb-pin', pin); } catch (e) {}
     $('adm').classList.toggle('staff', role !== 'owner');
     $('roleName').textContent = role === 'owner' ? 'admin' : 'พนักงาน';
-    if (role !== 'owner' && !$('tab-tables').hidden) document.querySelector('[data-tab=orders]').click();
+    if (role !== 'owner' && (!$('tab-tables').hidden || !$('tab-doc').hidden)) document.querySelector('[data-tab=orders]').click();
     $('loginV').hidden = true; $('app').hidden = false; $('pin').value = '';
     loadOrders(); loadMenu(); clearInterval(timer); timer = setInterval(loadOrders, 30000);
   }
@@ -610,7 +727,8 @@ addEventListener('DOMContentLoaded', () => { if (window.NB_ADMIN && $('adm').hid
 // ---------- tabs ----------
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
   document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b));
-  ['orders', 'menu', 'tables'].forEach(t => $('tab-' + t).hidden = t !== b.dataset.tab);
+  ['orders', 'menu', 'tables', 'doc'].forEach(t => $('tab-' + t).hidden = t !== b.dataset.tab);
+  if (b.dataset.tab === 'doc') docInit();
 });
 
 // ---------- orders ----------
@@ -766,6 +884,130 @@ $('tSave').onclick = async () => {
 $('tDel').onclick = async () => {
   if (!$('tDel').dataset.arm) { $('tDel').dataset.arm = '1'; $('tDel').textContent = 'กดอีกครั้งเพื่อยืนยัน'; return; }
   try { M.tables = await call('deleteTable', editT); renderTables(); closeDlg('tDlg'); toast('ลบแล้ว'); } catch (e) { $('tErr').textContent = e.message; }
+};
+
+// ---------- ใบเสนอราคา / ใบแจ้งหนี้ (เก็บข้อมูลไว้ในเครื่องนี้) ----------
+const DK = 'nb-doc', DKS = 'nb-docs', DSIG = 'nb-sig', DCO = 'nb-co';
+const CO0 = { c1: 'บริษัท รัตนโรจน์ 2025 จำกัด (สำนักงานใหญ่)', c2: '129/4 ถ.ราษฎร์บำรุง ต.เนินพระ อ.เมืองระยอง จ.ระยอง  21000 โทร. 080-2248308', c3: 'เลขประจำตัวผู้เสียภาษีอากร : 0215568009382' };
+const NOTE0 = due => '- ราคาอาจมีการเปลี่ยนแปลงขึ้นอยู่กับรายละเอียดและจำนวน\n- กรุณาชำระเต็มจำนวนภายในวันที่ ' + due + ' ธนาคารไทยพาณิชย์\nเลขที่บัญชี 430-214407-5 ชื่อบัญชี บริษัทรัตนโรจน์ 2025 จำกัด';
+const MS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const ML = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+const ymdL = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const dShort = s => { const [y, m, d] = String(s || '').split('-').map(Number); return y ? d + ' ' + MS[m - 1] + ' ' + y : ''; };
+const dLong = s => { const [y, m, d] = String(s || '').split('-').map(Number); return y ? d + ' ' + ML[m - 1] + ' ' + (y + 543) : '…………'; };
+const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
+const f2 = n => r2(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function bahtText(n) {
+  n = r2(n); if (!n) return 'ศูนย์บาทถ้วน';
+  const D = ['', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'], P = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน'];
+  const rd = s => { let o = ''; const L = s.length; for (let i = 0; i < L; i++) { const d = +s[i], p = L - i - 1; if (!d) continue;
+    if (p === 1 && d === 1) o += 'สิบ'; else if (p === 1 && d === 2) o += 'ยี่สิบ'; else if (p === 0 && d === 1 && L > 1) o += 'เอ็ด'; else o += D[d] + P[p]; } return o; };
+  const rdBig = s => { if (s.length > 6) return rdBig(s.slice(0, -6)) + 'ล้าน' + rd(s.slice(-6).replace(/^0+/, '')); return rd(s.replace(/^0+/, '')); };
+  const [b, st] = n.toFixed(2).split('.');
+  return (+b ? rdBig(b) + 'บาท' : '') + (+st ? rd(String(+st)) + 'สตางค์' : 'ถ้วน');
+}
+let doc = null;
+const blankDoc = () => { const t = new Date(), due = new Date(t); due.setDate(due.getDate() + 7);
+  return { type: 'ใบเสนอราคา', date: ymdL(t), due: ymdL(due), cust: '', addr: '', tel: '', tax: '', lines: [], dep: '', vat: true, note: NOTE0(dLong(ymdL(due))), by: '', sigOn: true }; };
+const co = () => { try { return Object.assign({}, CO0, JSON.parse(localStorage.getItem(DCO) || '{}')); } catch (e) { return CO0; } };
+function docTotals(d) {
+  const sum = r2(d.lines.reduce((s, l) => s + (l.h ? 0 : (Number(l.q) || 0) * (Number(l.u) || 0)), 0));
+  const dep = r2(d.dep), base = r2(sum - dep), vat = d.vat ? r2(base * 0.07) : 0;
+  return { sum, dep, base, vat, total: r2(base + vat) };
+}
+function docHTML(d) {
+  const c = co(), t = docTotals(d), logo = (() => { const m = /url\(["']?(data:[^"')]+)/.exec(getComputedStyle(document.querySelector('#cust .logo') || document.body).getPropertyValue('--logo') || ''); return m ? m[1] : ''; })();
+  const sig = d.sigOn ? (localStorage.getItem(DSIG) || '') : '';
+  const rows = d.lines.map(l => l.h ? `<tr><td class="q"></td><td>${esc(l.d)}</td><td></td><td></td></tr>`
+    : `<tr><td class="q">${esc(l.q)}</td><td>${esc(l.d)}</td><td class="u">${l.u === '' ? '' : f2(l.u)}</td><td class="a">${f2((Number(l.q) || 0) * (Number(l.u) || 0))}</td></tr>`).join('');
+  const pad = d.lines.length > 14 ? 0 : Math.max(1, 9 - d.lines.length), blank = '<tr><td></td><td></td><td></td><td></td></tr>'.repeat(pad);
+  const lr = (lb, v, cls = '') => `<tr><td></td><td></td><td class="lb">${lb}</td><td class="a ${cls}">${v}</td></tr>`;
+  let sumRows = '';
+  if (t.dep) sumRows += lr('รวมยอด', f2(t.sum)) + lr('หักมัดจำ', '- ' + f2(t.dep), 'red');
+  if (d.vat) sumRows += lr('ยอดก่อน Vat', f2(t.base)) + lr('Vat 7%', f2(t.vat));
+  else if (!t.dep) sumRows += lr('รวมยอด', f2(t.sum));
+  const tel = [d.tel ? 'โทร. ' + d.tel : '', d.tax ? 'เลขประจำตัวผู้เสียภาษีอากร : ' + d.tax : ''].filter(Boolean).join('  ');
+  return `<div class="doc${d.lines.length > 14 ? ' tight' : ''}">${logo ? `<img class="lg" src="${logo}" alt="">` : ''}
+  <div class="co"><b>${esc(c.c1)}</b><div>${esc(c.c2)}</div><div>${esc(c.c3)}</div></div>
+  <div class="tt"><h1>${esc(d.type)}</h1><div class="dt">วันที่<span>${esc(dShort(d.date))}</span></div></div>
+  <div class="cu"><p class="c1">ขอเสนอราคาสินค้า / บริการ แก่ ${esc(d.cust)}</p>${d.addr ? `<p>${esc(d.addr)}</p>` : ''}${tel ? `<p>${esc(tel)}</p>` : ''}<p>รายละเอียดดังต่อไปนี้</p></div>
+  <table><thead><tr><th>จำนวน</th><th>รายการ / Description</th><th>ราคาต่อหน่วย</th><th>จำนวนเงิน</th></tr></thead><tbody>
+  ${rows}${blank}${sumRows}
+  <tr><td class="cn">หมายเหตุ:</td><td colspan="2" class="nt">${esc(d.note).replace(/\n/g, '<br>')}</td><td class="big" rowspan="2">${f2(t.total)}</td></tr>
+  <tr><td class="cn">จำนวนเงิน</td><td class="cn">(${esc(bahtText(t.total))})</td><td class="cn">จำนวนเงินรวม</td></tr>
+  </tbody></table>
+  <div class="sg"><div><div class="ln">${sig ? `<img src="${sig}" alt="">` : ''}</div>ผู้เสนอราคา${d.by ? `<br>(${esc(d.by)})` : ''}</div><div><div class="ln"></div>ผู้อนุมัติซื้อ</div></div></div>`;
+}
+const dsave = () => { try { localStorage.setItem(DK, JSON.stringify(doc)); } catch (e) {} };
+function dRender() {
+  $('dLines').innerHTML = (doc.lines.length ? '<div class="dlh"><span>จำนวน</span><span>รายการ</span><span>ราคาต่อหน่วย</span><span style="text-align:right">จำนวนเงิน</span><span></span></div>' : '<p class="mute">ยังไม่มีรายการ เลือกจากเมนู ห้อง ออเดอร์ หรือพิมพ์เอง</p>') +
+    doc.lines.map((l, i) => `<div class="dl${l.h ? ' hd' : ''}" data-i="${i}">${l.h ? '<span class="mute" style="text-align:center">หัวข้อ</span>' : `<input data-k="q" type="number" inputmode="decimal" value="${esc(l.q)}" aria-label="จำนวน">`}
+      <input class="dd" data-k="d" value="${esc(l.d)}" aria-label="รายการ">${l.h ? '<span></span><span></span>' : `<input data-k="u" type="number" inputmode="decimal" step="0.01" value="${esc(l.u)}" aria-label="ราคาต่อหน่วย"><span class="am">${f2((Number(l.q) || 0) * (Number(l.u) || 0))}</span>`}
+      <span class="ic"><button type="button" data-mv="-1" aria-label="เลื่อนขึ้น">↑</button><button type="button" data-mv="1" aria-label="เลื่อนลง">↓</button><button type="button" data-rm aria-label="ลบ">×</button></span></div>`).join('');
+  dCalc();
+}
+function dCalc() {
+  const t = docTotals(doc);
+  $('dSum').innerHTML = (t.dep ? `รวมยอด ${f2(t.sum)}<br>หักมัดจำ - ${f2(t.dep)}<br>` : '') + (doc.vat ? `ยอดก่อน Vat ${f2(t.base)}<br>Vat 7% ${f2(t.vat)}<br>` : '') + `จำนวนเงินรวม <b>${f2(t.total)}</b><br><span class="mute">(${bahtText(t.total)})</span>`;
+  $('dPreview').innerHTML = docHTML(doc); dScale(); dsave();
+}
+function dScale() { const w = $('dPreview').parentElement.clientWidth - 24, px = 210 * 96 / 25.4; $('dPreview').style.setProperty('--ds', Math.min(1, Math.max(.3, w / px)).toFixed(3)); }
+addEventListener('resize', () => { if (!$('tab-doc').hidden) dScale(); });
+function dFill() {
+  const c = co();
+  $('dType').value = doc.type; $('dDate').value = doc.date; $('dDue').value = doc.due || ''; $('dCust').value = doc.cust; $('dAddr').value = doc.addr; $('dTel').value = doc.tel; $('dTax').value = doc.tax;
+  $('dDep').value = doc.dep; $('dVat').checked = doc.vat !== false; $('dNote').value = doc.note; $('dBy').value = doc.by || ''; $('dSigOn').checked = doc.sigOn !== false;
+  $('dCo1').value = c.c1; $('dCo2').value = c.c2; $('dCo3').value = c.c3; dRender();
+}
+function dLists() {
+  const menu = (M && M.menu) || [], cats = [];
+  menu.forEach(m => { if (cats.indexOf(m.cat) < 0) cats.push(m.cat); });
+  $('dMenuSel').innerHTML = '<option value="">+ เลือกเมนูอาหาร / เครื่องดื่ม</option>' + cats.map(c => `<optgroup label="${esc(c)}">${menu.filter(m => m.cat === c).map(m => `<option value="${esc(m.id)}">${esc(m.n)} (${m.p})</option>`).join('')}</optgroup>`).join('');
+  $('dRoomSel').innerHTML = '<option value="">+ เลือกห้อง / โต๊ะ</option>' + ((M && M.tables) || []).map((t, i) => `<option value="${i}">${esc(t.n)}${t.seats ? ' (' + esc(t.seats) + ' ที่นั่ง)' : ''}</option>`).join('');
+  $('dOrderSel').innerHTML = '<option value="">+ นำเข้าจากออเดอร์ลูกค้า</option>' + (orders || []).map((o, i) => `<option value="${i}">${esc(o.code)} · ${esc(o.name)} · ${esc(o.date)}</option>`).join('');
+  let saved = []; try { saved = JSON.parse(localStorage.getItem(DKS) || '[]'); } catch (e) {}
+  $('dSaved').innerHTML = '<option value="">เปิดเอกสารที่บันทึกไว้…</option>' + saved.map((s, i) => `<option value="${i}">${esc(s.type)} · ${esc(s.cust || '-')} · ${esc(dShort(s.date))}</option>`).join('');
+}
+function docInit() {
+  if (!doc) { try { doc = JSON.parse(localStorage.getItem(DK) || 'null'); } catch (e) {} if (!doc || !Array.isArray(doc.lines)) doc = blankDoc(); dFill(); }
+  dLists(); dScale();
+}
+const addL = l => { doc.lines.push(l); dRender(); };
+$('dMenuSel').onchange = e => { const m = ((M && M.menu) || []).find(x => x.id === e.target.value); if (m) addL({ q: 1, d: m.n, u: m.p }); e.target.value = ''; };
+$('dRoomSel').onchange = e => { const t = ((M && M.tables) || [])[+e.target.value]; if (t) addL({ q: 1, d: 'ห้อง / โต๊ะ: ' + t.n, u: '' }); e.target.value = ''; };
+$('dOrderSel').onchange = e => { const o = (orders || [])[+e.target.value]; e.target.value = ''; if (!o) return;
+  if (!doc.cust) doc.cust = o.name; if (!doc.tel) doc.tel = o.phone;
+  if (o.table) doc.lines.push({ q: 1, d: 'ห้อง / โต๊ะ: ' + o.table + (o.pax ? ' (' + o.pax + ' คน)' : ''), u: '' });
+  o.items.forEach(i => doc.lines.push({ q: i.q, d: i.n + (i.opt ? ' (' + i.opt + ')' : '') + (i.tops ? ' +' + i.tops : ''), u: i.q ? r2(i.sum / i.q) : i.sum }));
+  dFill(); toast('นำเข้ารายการจาก ' + o.code + ' แล้ว'); };
+$('dAddLine').onclick = () => { addL({ q: 1, d: '', u: '' }); const ins = $('dLines').querySelectorAll('.dd'); ins[ins.length - 1].focus(); };
+$('dAddHead').onclick = () => { addL({ h: true, d: '' }); const ins = $('dLines').querySelectorAll('.dd'); ins[ins.length - 1].focus(); };
+$('dLines').addEventListener('input', e => { const k = e.target.dataset.k, row = e.target.closest('.dl'); if (!k || !row) return;
+  const l = doc.lines[+row.dataset.i]; l[k] = e.target.value; const am = row.querySelector('.am'); if (am) am.textContent = f2((Number(l.q) || 0) * (Number(l.u) || 0)); dCalc(); });
+$('dLines').addEventListener('click', e => { const row = e.target.closest('.dl'); if (!row) return; const i = +row.dataset.i;
+  if (e.target.closest('[data-rm]')) doc.lines.splice(i, 1);
+  else if (e.target.closest('[data-mv]')) { const j = i + +e.target.closest('[data-mv]').dataset.mv; if (j < 0 || j >= doc.lines.length) return; [doc.lines[i], doc.lines[j]] = [doc.lines[j], doc.lines[i]]; }
+  else return; dRender(); });
+const dBind = (id, k, ev = 'input') => $(id).addEventListener(ev, () => { doc[k] = $(id).type === 'checkbox' ? $(id).checked : $(id).value; dCalc(); });
+[['dType', 'type', 'change'], ['dDate', 'date'], ['dCust', 'cust'], ['dAddr', 'addr'], ['dTel', 'tel'], ['dTax', 'tax'], ['dDep', 'dep'], ['dVat', 'vat', 'change'], ['dNote', 'note'], ['dBy', 'by'], ['dSigOn', 'sigOn', 'change']].forEach(a => dBind(...a));
+$('dDue').addEventListener('change', () => { doc.due = $('dDue').value; doc.note = doc.note.replace(/(ภายในวันที่\s*)(.*?)(\s+ธนาคาร|\n|$)/, (m, a, b, c) => a + dLong(doc.due) + c); $('dNote').value = doc.note; dCalc(); });
+['dCo1', 'dCo2', 'dCo3'].forEach((id, i) => $(id).addEventListener('input', () => { const c = co(); c['c' + (i + 1)] = $(id).value; try { localStorage.setItem(DCO, JSON.stringify(c)); } catch (e) {} dCalc(); }));
+$('dSig').onchange = e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader();
+  rd.onload = () => { const im = new Image(); im.onload = () => { const s = Math.min(1, 400 / im.width), cv = document.createElement('canvas'); cv.width = im.width * s; cv.height = im.height * s; cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+    try { localStorage.setItem(DSIG, cv.toDataURL('image/png')); toast('บันทึกลายเซ็นในเครื่องนี้แล้ว'); } catch (er) { toast('รูปใหญ่เกินไป'); } dCalc(); }; im.src = rd.result; };
+  rd.readAsDataURL(f); e.target.value = ''; };
+$('dSigDel').onclick = () => { try { localStorage.removeItem(DSIG); } catch (e) {} toast('ลบลายเซ็นแล้ว'); dCalc(); };
+$('dNew').onclick = () => { if (doc.lines.length && !confirmNew()) return; doc = blankDoc(); dFill(); };
+let newArm = 0; const confirmNew = () => { if (Date.now() - newArm < 4000) return true; newArm = Date.now(); toast('กด "เริ่มเอกสารใหม่" อีกครั้งเพื่อล้างเอกสารนี้'); return false; };
+$('dSave').onclick = () => { let s = []; try { s = JSON.parse(localStorage.getItem(DKS) || '[]'); } catch (e) {}
+  s.unshift(JSON.parse(JSON.stringify(doc))); s = s.slice(0, 50); try { localStorage.setItem(DKS, JSON.stringify(s)); toast('บันทึกเอกสารแล้ว'); } catch (e) { toast('บันทึกไม่สำเร็จ'); } dLists(); };
+$('dSaved').onchange = e => { let s = []; try { s = JSON.parse(localStorage.getItem(DKS) || '[]'); } catch (er) {} const d = s[+e.target.value]; e.target.value = ''; if (d) { doc = d; dFill(); toast('เปิดเอกสารแล้ว'); } };
+$('dPrint').onclick = () => {
+  let pr = $('printRoot'); if (!pr) { pr = document.createElement('div'); pr.id = 'printRoot'; document.body.appendChild(pr); }
+  pr.innerHTML = docHTML(doc); document.body.classList.add('pdoc');
+  const t0 = document.title; document.title = doc.type + (doc.cust ? ' ' + doc.cust : '') + ' ' + doc.date;
+  const done = () => { document.body.classList.remove('pdoc'); document.title = t0; removeEventListener('afterprint', done); };
+  addEventListener('afterprint', done); setTimeout(() => window.print(), 50);
 };
 }
 </script>
