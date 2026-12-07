@@ -46,6 +46,9 @@ button{cursor:pointer}
 #cust #roomSheet img{display:block;width:100%;height:auto;border-radius:10px;clear:both;margin-top:6px}
 @media(max-width:560px){#cust .rooms{grid-template-columns:1fr}#cust .room{flex-direction:row}#cust .room .rimg{width:118px;aspect-ratio:1;flex:none}}
 #cust .dep{margin-top:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 16px 16px}
+#cust .cafe{margin:12px 0 0;background:#fff6e0;border:1px solid #f0d9a8;border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.55}
+#cust .room.busy{opacity:.5;cursor:not-allowed}
+#cust .room .rbz{color:#b3261e;font-weight:600;font-size:14px}
 #cust .dep .bank{background:var(--soft);border-radius:12px;padding:10px 12px;font-weight:600}
 #cust #slipPrev{max-width:220px;max-height:300px;border-radius:10px;margin-top:10px;border:1px solid var(--line)}
 #cust .okc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;text-align:center;margin-top:10px}
@@ -358,6 +361,7 @@ button{cursor:pointer}
    <label class="f"><span>จำนวนลูกค้า (คน)</span><input id="bPax" type="number" inputmode="numeric" min="1" max="500" value="2" required></label>
    <h2 class="bh">2. เลือกห้อง / โต๊ะ</h2>
    <div class="rooms" id="rooms"><p class="empty">กำลังโหลด…</p></div>
+   <p class="cafe" id="cafeNote" hidden><b>หมายเหตุ</b> โต๊ะที่จองอยู่ในโซนคาเฟ่ซึ่งเป็นพื้นที่ส่วนกลาง หากถึงเวลาที่จองแล้วมีลูกค้าท่านอื่นนั่งอยู่ ทางร้านขออนุญาตจัดโต๊ะอื่นให้แทน โดยไม่ต้องแจ้งให้ทราบล่วงหน้า ขออภัยในความไม่สะดวก และขอบคุณที่เข้าใจค่ะ</p>
    <h2 class="bh">3. ข้อมูลผู้จอง</h2>
    <label class="f"><span>ชื่อผู้จอง</span><input id="bName" autocomplete="name" required></label>
    <label class="f"><span>เบอร์โทร</span><input id="bPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08x-xxx-xxxx" required></label>
@@ -431,6 +435,7 @@ button{cursor:pointer}
    <label class="f"><span>ชื่อผู้จอง</span><input id="fName" autocomplete="name" required></label>
    <label class="f"><span>เบอร์โทร</span><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08x-xxx-xxxx" required></label>
    <label class="f"><span>โต๊ะ / ห้องที่จองไว้</span><span id="tblBox" style="display:contents"><input id="fTable" placeholder="เช่น โต๊ะ 5, ห้อง VIP 1" required></span><small class="op">สำหรับการจองที่ร้านยืนยันแล้วเท่านั้น</small></label>
+   <p class="cafe" id="cafeNote2" hidden><b>หมายเหตุ</b> โต๊ะที่จองอยู่ในโซนคาเฟ่ซึ่งเป็นพื้นที่ส่วนกลาง หากถึงเวลาที่จองแล้วมีลูกค้าท่านอื่นนั่งอยู่ ทางร้านขออนุญาตจัดโต๊ะอื่นให้แทน โดยไม่ต้องแจ้งให้ทราบล่วงหน้า ขออภัยในความไม่สะดวก และขอบคุณที่เข้าใจค่ะ</p>
    <div class="row2">
     <label class="f"><span>วันที่จอง</span><input id="fDate" type="date" required></label>
     <label class="f"><span>เวลา</span><select id="fTime" required></select></label>
@@ -656,19 +661,30 @@ function bookInit() {
   if (!$('bTime').options.length) { $('bTime').innerHTML = $('fTime').innerHTML; $('bTime').value = $('fTime').value; }
   try { const s = JSON.parse(localStorage.getItem('nb-who') || '{}'); if (s.n && !$('bName').value) $('bName').value = s.n; if (s.p && !$('bPhone').value) $('bPhone').value = s.p; } catch (e) {}
   $('bankTxt').textContent = D.shop.bank || '';
-  renderRooms();
+  renderRooms(); loadBusy();
 }
 function renderRooms() {
   const T = D.tables || [];
-  $('rooms').innerHTML = T.length ? T.map(t => `<button type="button" class="room${t.n === room ? ' on' : ''}" data-room="${esc(t.n)}" aria-pressed="${t.n === room}">
+  const tm = $('bTime').value, isBusy = n => BUSY.find(b => b.n === n && Math.abs(hmMin(b.t) - hmMin(tm)) < (b.h || 6) * 60);
+  if (room && isBusy(room)) room = '';
+  $('rooms').innerHTML = T.length ? T.map(t => { const bz = isBusy(t.n); return `<button type="button" class="room${t.n === room ? ' on' : ''}${bz ? ' busy' : ''}" data-room="${esc(t.n)}" aria-pressed="${t.n === room}"${bz ? ' aria-disabled="true"' : ''}>
     <span class="rimg"${t.img ? ` style="background-image:url('${esc(t.img)}')"` : ''}>${t.img ? '' : ROOM_PH}${t.poster ? `<span class="zoom" data-poster="${esc(t.poster)}" data-pn="${esc(t.n)}">ดูรูปห้อง</span>` : ''}</span>
     <span class="rb2"><b>${esc(t.n)}</b>${t.seats ? `<span class="rn">รองรับสูงสุด ${esc(t.seats)} ท่าน</span>` : ''}${t.note ? `<span class="rn">${esc(t.note)}</span>` : ''}
-    <span class="rp">${t.price ? esc(t.price) : 'สอบถามราคาที่ร้าน'}</span>${t.deposit ? `<span class="rd">มัดจำ ${Number(t.deposit).toLocaleString('th-TH')} บาท</span>` : ''}</span></button>`).join('')
+    <span class="rp">${t.price ? esc(t.price) : 'สอบถามราคาที่ร้าน'}</span>${t.deposit ? `<span class="rd">มัดจำ ${Number(t.deposit).toLocaleString('th-TH')} บาท</span>` : ''}${bz ? `<span class="rbz">ไม่ว่างช่วงเวลานี้ (มีจองเวลา ${esc(bz.t)} น.)</span>` : ''}</span></button>`; }).join('')
     : '<p class="empty">ยังไม่มีรายการห้อง กรุณาติดต่อร้าน</p>';
   const r = T.find(t => t.n === room), dep = r ? Number(r.deposit) || 0 : 0;
   $('depBox').hidden = !dep; $('depAmt').textContent = dep.toLocaleString('th-TH');
+  $('cafeNote').hidden = !r || dep > 0;
 }
-$('rooms').addEventListener('click', e => { const z = e.target.closest('[data-poster]'); if (z) { $('roomImg').src = z.dataset.poster; $('roomImg').alt = 'รูป' + z.dataset.pn; show('roomSheet'); } const b = e.target.closest('[data-room]'); if (!b) return; room = b.dataset.room; renderRooms(); });
+let BUSY = [];
+const hmMin = s => { const m = String(s || '').match(/(\d{1,2}):(\d{2})/); return m ? m[1] * 60 + +m[2] : 0; };
+function loadBusy() {
+  const d = $('bDate').value; if (!d) return;
+  google.script.run.withSuccessHandler(x => { if ($('bDate').value === d) { BUSY = x || []; renderRooms(); } }).withFailureHandler(() => {}).busyRooms(d);
+}
+$('bDate').addEventListener('change', loadBusy);
+$('bTime').addEventListener('change', renderRooms);
+$('rooms').addEventListener('click', e => { const z = e.target.closest('[data-poster]'); if (z) { $('roomImg').src = z.dataset.poster; $('roomImg').alt = 'รูป' + z.dataset.pn; show('roomSheet'); } const b = e.target.closest('[data-room]'); if (!b || b.classList.contains('busy')) return; room = b.dataset.room; renderRooms(); });
 $('bSlip').onchange = async () => {
   const f = $('bSlip').files[0]; slipData = ''; $('slipPrev').hidden = true; if (!f) return;
   try {
@@ -699,14 +715,15 @@ $('bForm').addEventListener('submit', e => {
     BK = { code: res.code, name: res.name, phone: res.phone, date: res.date, time: res.time, pax: res.pax, table: res.table };
     const dt = new Date(...res.date.split('-').map((v, i) => i === 1 ? v - 1 : +v));
     const txt = [`จองโต๊ะ/ห้อง ${res.code}`, `ชื่อ: ${res.name}`, `โทร: ${res.phone}`, `วันที่: วัน${days[dt.getDay()]} ${dt.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' })} เวลา ${res.time} น.`,
-      `ห้อง/โต๊ะ: ${res.table}`, `จำนวน: ${res.pax} คน`, res.deposit ? `มัดจำ ${Number(res.deposit).toLocaleString('th-TH')} บาท (แนบสลิปแล้ว)` : '', $('bNote').value.trim() ? 'หมายเหตุ: ' + $('bNote').value.trim() : ''].filter(Boolean).join('\n');
+      `ห้อง/โต๊ะ: ${res.table}`, `จำนวน: ${res.pax} คน`, res.deposit ? `มัดจำ ${Number(res.deposit).toLocaleString('th-TH')} บาท (แนบสลิปแล้ว)` : '', !res.deposit ? 'หมายเหตุ: โต๊ะที่จองอยู่ในโซนคาเฟ่ซึ่งเป็นพื้นที่ส่วนกลาง หากถึงเวลาที่จองแล้วมีลูกค้าท่านอื่นนั่งอยู่ ทางร้านขออนุญาตจัดโต๊ะอื่นให้แทน โดยไม่ต้องแจ้งให้ทราบล่วงหน้า ขออภัยในความไม่สะดวก และขอบคุณที่เข้าใจค่ะ' : '', $('bNote').value.trim() ? 'หมายเหตุ: ' + $('bNote').value.trim() : ''].filter(Boolean).join('\n');
     BK.txt = txt; try { sessionStorage.setItem('nb-bk', JSON.stringify(BK)); } catch (e3) {}
     $('bCode').textContent = res.code; $('bSum').textContent = txt;
     $('bForm').hidden = true; $('bDone').hidden = false; window.scrollTo(0, 0);
     $('bSub').disabled = false; $('bSub').textContent = 'ยืนยันการจอง';
     $('bNote').value = ''; $('bSlip').value = ''; slipData = ''; $('slipPrev').hidden = true;
   }).withFailureHandler(er => {
-    $('bErr').textContent = (er && er.message || 'บันทึกไม่สำเร็จ').replace(/^Error:\s*/, '') + ' ลองอีกครั้ง';
+    const m = (er && er.message || 'บันทึกไม่สำเร็จ').replace(/^Error:\s*/, '');
+    $('bErr').textContent = /จองแล้ว|จอง.*ไว้แล้ว/.test(m) ? m : m + ' ลองอีกครั้ง'; loadBusy();
     $('bSub').disabled = false; $('bSub').textContent = 'ยืนยันการจอง';
   }).bookTable({ name, phone: $('bPhone').value.trim(), date: ds, time: $('bTime').value, pax, table: room, note: $('bNote').value.trim(), slip: dep ? slipData : '' });
 });
@@ -723,6 +740,7 @@ function bkForm() {
   ['fName', 'fPhone', 'fPax'].forEach(id => $(id).closest('.f').hidden = on);
   $('tblBox').closest('.f').hidden = on; $('fDate').closest('.row2').hidden = on; $('leadHint').hidden = on || !D.shop.leadHours;
   $('draftBtn').hidden = on;
+  if (on) $('cafeNote2').hidden = true; else if ($('fTable').tagName === 'SELECT') $('fTable').dispatchEvent(new Event('change'));
   $('bkInfo').hidden = !on;
   if (on) $('bkInfo').innerHTML = `สั่งอาหารสำหรับการจอง <b>${esc(BK.code)}</b><br>${esc(BK.name)} · ${esc(BK.date)} ${esc(BK.time)} น. · ${esc(BK.table)} · ${esc(BK.pax)} คน<br><button type="button" id="bkOff">ไม่ใช่การจองนี้? กรอกข้อมูลเอง</button>`;
 }
@@ -923,6 +941,8 @@ function init(data) {
   if ((D.tables || []).length) {
     $('tblBox').innerHTML = '<select id="fTable" required><option value="">เลือกโต๊ะ / ห้อง</option>' + D.tables.map(t => `<option value="${esc(t.n)}">${esc(t.n)}${t.seats ? ' (' + esc(t.seats) + ' ที่นั่ง)' : ''}</option>`).join('') + '</select>';
     try { const w = JSON.parse(localStorage.getItem('nb-who') || '{}'); if (w.t && D.tables.some(t => t.n === w.t)) $('fTable').value = w.t; } catch (e) {}
+    const cafeChk = () => { const t = D.tables.find(x => x.n === $('fTable').value); $('cafeNote2').hidden = !t || Number(t.deposit) > 0 || !!BK; };
+    $('fTable').addEventListener('change', cafeChk); cafeChk();
   }
   restoreDraft();
   if (curView() === 'book') bookInit();
