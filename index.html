@@ -22,11 +22,43 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #cust .wrap{max-width:760px;margin:0 auto;padding:0 16px}
 #cust #home{display:none}
-#cust.home-on #home{display:block}
-#cust.home-on>:not(#home):not(.sh){display:none!important}
+#cust #book{display:none}
+#cust[data-v=home] #home,#cust[data-v=book] #book{display:block}
+#cust[data-v=home]>:not(#home):not(.sh),#cust[data-v=book]>:not(#book):not(.sh){display:none!important}
+#cust .bwrap{position:relative;padding-top:56px;padding-bottom:60px;max-width:820px}
+#cust .bwrap .tohome{top:14px;left:16px}
+#cust .bt{text-align:center;font-weight:500;font-size:clamp(24px,6vw,32px);color:var(--brown);margin:0 0 6px}
+#cust .bh{font-size:19px;font-weight:500;color:var(--brown);margin:26px 0 6px}
+#cust .rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+#cust .room{display:flex;flex-direction:column;text-align:left;padding:0;border:2px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden;cursor:pointer}
+#cust .room.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+#cust .room .rimg{aspect-ratio:4/3;background:var(--soft) center/cover no-repeat;display:grid;place-items:center;color:var(--mute)}
+#cust .room .rimg svg{width:40px;height:40px}
+#cust .room .rb2{padding:10px 12px 12px;display:grid;gap:2px}
+#cust .room b{font-family:Kanit,sans-serif;font-weight:500;font-size:18px}
+#cust .room .rp{color:var(--acc);font-weight:600}
+#cust .room .rd{display:inline-block;justify-self:start;margin-top:4px;font-size:13px;background:#fde4e1;color:#b3261e;border-radius:10px;padding:2px 10px}
+#cust .room .rn{color:var(--mute);font-size:14px}
+#cust .room .rimg{position:relative}
+#cust .room .zoom{position:absolute;right:8px;bottom:8px;background:rgb(0 0 0/.6);color:#fff;font-size:13px;border-radius:12px;padding:4px 10px}
+#cust #roomSheet.open{align-items:center}
+#cust #roomSheet .pane{max-width:560px;border-radius:18px;padding:10px;margin:10px;max-height:96vh}
+#cust #roomSheet img{display:block;width:100%;height:auto;border-radius:10px;clear:both;margin-top:6px}
+@media(max-width:560px){#cust .rooms{grid-template-columns:1fr}#cust .room{flex-direction:row}#cust .room .rimg{width:118px;aspect-ratio:1;flex:none}}
+#cust .dep{margin-top:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 16px 16px}
+#cust .dep .bank{background:var(--soft);border-radius:12px;padding:10px 12px;font-weight:600}
+#cust #slipPrev{max-width:220px;max-height:300px;border-radius:10px;margin-top:10px;border:1px solid var(--line)}
+#cust .okc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;text-align:center;margin-top:10px}
+#cust .okc h2{font-weight:500;color:var(--brown);margin:0 0 8px}
+#cust .okc .sum{text-align:left;margin-top:10px}
+#cust .bkinfo{background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:14px;line-height:1.6}
+#cust .bkinfo button{border:0;background:none;color:var(--acc);text-decoration:underline;padding:0;font-size:14px}
 #cust .hwrap{max-width:820px;margin:0 auto;padding:clamp(28px,6vw,56px) 16px 48px;text-align:center}
 #cust .hlogo{width:clamp(150px,34vw,220px);aspect-ratio:560/353;margin:0 auto 14px;background:var(--brown);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
-#cust #home h1{font-size:clamp(28px,7vw,44px);color:var(--brown);margin:0}
+#cust #home h1{font-size:clamp(26px,6.5vw,34px);font-weight:500;color:var(--brown);margin:0;text-wrap:balance}
+#cust #home .brush{display:block;width:150px;height:8px;margin:6px auto 10px}
+#cust #home .hours{margin:0;font-size:16px}
+#cust #home .hours b{color:var(--acc);font-weight:600}
 #cust .hsub{margin:6px 0 0;letter-spacing:.12em;color:var(--mute);font-size:clamp(13px,3.4vw,16px)}
 #cust .hbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px auto;max-width:560px}
 #cust .hb{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:30px;border:0;font-family:Kanit,sans-serif;font-size:clamp(17px,4.6vw,21px);font-weight:500;text-decoration:none;padding:8px 14px;box-shadow:0 6px 18px rgb(80 40 10/.15)}
@@ -152,6 +184,9 @@ button{cursor:pointer}
 #adm .tb{font-family:Kanit;font-size:15px;color:var(--brown);margin-top:6px}
 #adm .who b{font-size:18px}
 #adm .who a{color:inherit}
+#adm .depi{display:inline-block;margin-top:6px;background:#fde4e1;color:#b3261e;border-radius:10px;padding:2px 10px;font-size:14px;font-weight:600}
+#adm .depi a{color:inherit}
+#adm .depi.bk{background:var(--soft);color:var(--brown);margin-left:6px}
 #adm .mute{color:var(--mute);font-size:14px}
 #adm .its{grid-column:2/4;margin:6px 0 0;padding:0;list-style:none;border-top:1px dashed var(--line)}
 #adm .its li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line)}
@@ -183,6 +218,7 @@ button{cursor:pointer}
 #adm .mv button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px;padding:0;color:var(--ink)}
 #adm .mv button:disabled{opacity:.3}
 #adm .cathd .mv button{font-size:15px}
+#adm .ti.tir{grid-template-columns:72px minmax(0,1fr) auto auto}
 #adm .ti{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 #adm .dlg{position:fixed;inset:0;z-index:10;background:rgb(20 10 5/.5);display:none;align-items:flex-end;justify-content:center}
 #adm .dlg.open{display:flex}
@@ -277,17 +313,14 @@ button{cursor:pointer}
 <script src="api.js"></script>
 </head>
 <body>
-<div id="cust" class="home-on">
+<div id="cust" data-v="home">
 <section id="home" aria-label="หน้าแรก">
  <div class="hwrap">
   <button type="button" class="adm-btn" id="homeAdm" aria-label="เข้าสู่หน้า admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>admin</button>
   <div class="hlogo" role="img" aria-label="NHA BAAN rayong"></div>
   <h1>หน้าบ้าน ระยอง คาเฟ่</h1>
-  <p class="hsub">NHABAAN RAYONG CAFE &amp; BAR</p>
-  <div class="hbtns">
-   <a class="hb book" id="bookBtn" href="https://lin.ee/6jYTnW5" target="_blank" rel="noopener">จองโต๊ะ / จองห้อง</a>
-   <button type="button" class="hb menu" id="goMenu">ดูเมนู</button>
-  </div>
+  <svg class="brush" viewBox="0 0 150 8" aria-hidden="true"><path d="M2 5 C40 2 90 2 148 4" stroke="#e8471c" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+  <p class="hours"><span id="homeHours">เปิดพุธ–จันทร์ 09:00–23:00 น.</span><br><b id="homeClosed">หยุดทุกวันอังคาร</b></p>
   <div class="hcard">
    <p>ร้านอาหาร คาเฟ่ท่ามกลางธรรมชาติสุดชิลล์🌳🍃ในเมืองระยอง มีมุมถ่ายรูปสวยๆหลากหลายมุม</p>
    <p>หน้าบ้านเราพร้อมเสริฟอาหารพื้นบ้านเมืองระยอง ส้มตำแซ่บๆ สปาเก็ตตี้สำหรับคุณหนูๆ ของหวานเราก็มีทั้งขนมเค้ก🍰 ครอฟเฟิล🥐 ขนมปังปิ้ง🍞 ไอสกรีมโฮมเมต(ติมฮิ)🍨 เครื่องดื่มอีกมากมาย☕️🍹🍻</p>
@@ -295,7 +328,7 @@ button{cursor:pointer}
    <p class="hstar">🌟เป็นอีกสถานที่สำหรับชาวระยองห้ามพลาด</p>
   </div>
   <div class="hcard">
-   <h2>NHABAAN RAYONG CAFE &amp; BAR</h2>
+   <h2>NHABAAN RAYONG CAFE</h2>
    <ul class="hlist">
     <li>⏰️ เปิด 9.30-23.00 น.</li>
     <li>📆 หยุดทุกวันอังคาร</li>
@@ -307,8 +340,48 @@ button{cursor:pointer}
    </ul>
   </div>
   <div class="hbtns">
-   <a class="hb book" href="https://lin.ee/6jYTnW5" target="_blank" rel="noopener" data-book>จองโต๊ะ / จองห้อง</a>
-   <button type="button" class="hb menu" data-gomenu>ดูเมนู</button>
+   <button type="button" class="hb book" id="bookBtn" data-book>จองโต๊ะ / จองห้อง</button>
+   <button type="button" class="hb menu" id="goMenu" data-gomenu>ดูเมนู</button>
+  </div>
+ </div>
+</section>
+<section id="book" aria-label="จองโต๊ะ / จองห้อง">
+ <div class="wrap bwrap">
+  <button type="button" class="tohome" data-home>← หน้าแรก</button>
+  <h1 class="bt">จองโต๊ะ / จองห้อง</h1>
+  <form id="bForm" novalidate>
+   <h2 class="bh">1. วันและเวลาที่มาใช้บริการ</h2>
+   <div class="row2">
+    <label class="f"><span>วันที่</span><input id="bDate" type="date" required></label>
+    <label class="f"><span>เวลา</span><select id="bTime" required></select></label>
+   </div>
+   <label class="f"><span>จำนวนลูกค้า (คน)</span><input id="bPax" type="number" inputmode="numeric" min="1" max="500" value="2" required></label>
+   <h2 class="bh">2. เลือกห้อง / โต๊ะ</h2>
+   <div class="rooms" id="rooms"><p class="empty">กำลังโหลด…</p></div>
+   <h2 class="bh">3. ข้อมูลผู้จอง</h2>
+   <label class="f"><span>ชื่อผู้จอง</span><input id="bName" autocomplete="name" required></label>
+   <label class="f"><span>เบอร์โทร</span><input id="bPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08x-xxx-xxxx" required></label>
+   <label class="f"><span>หมายเหตุ</span><textarea id="bNote" placeholder="เช่น มีเด็กเล็ก, ขอโต๊ะริมน้ำ, จัดวันเกิด"></textarea></label>
+   <div class="dep" id="depBox" hidden>
+    <h2 class="bh">4. โอนมัดจำการจอง</h2>
+    <p>ห้องนี้มีค่ามัดจำ <b id="depAmt"></b> บาท กรุณาโอนแล้วแนบสลิป</p>
+    <p class="bank" id="bankTxt"></p>
+    <label class="f"><span>แนบสลิปโอนเงิน</span><input id="bSlip" type="file" accept="image/*"></label>
+    <img id="slipPrev" alt="สลิปที่แนบ" hidden>
+   </div>
+   <div class="err" id="bErr" role="alert"></div>
+   <button class="big" type="submit" id="bSub">ยืนยันการจอง</button>
+  </form>
+  <div id="bDone" hidden>
+   <div class="okc">
+    <h2>จองเรียบร้อยแล้ว</h2>
+    <p>รหัสการจอง <b class="k" id="bCode"></b></p>
+    <div class="sum" id="bSum"></div>
+    <p class="mute">ร้านจะตรวจสอบและยืนยันการจองอีกครั้ง</p>
+   </div>
+   <button class="big" type="button" id="bToMenu">สั่งอาหารล่วงหน้า</button>
+   <a class="big line" id="bLine" href="https://lin.ee/6jYTnW5" target="_blank" rel="noopener">แจ้งร้านทาง LINE</a>
+   <button class="big alt" type="button" data-home>กลับหน้าแรก</button>
   </div>
  </div>
 </section>
@@ -332,6 +405,11 @@ button{cursor:pointer}
 <main class="wrap" id="menu"><p class="empty">กำลังโหลดเมนู…</p></main>
 <div class="basket" id="basket"><button id="openCart" type="button"><span id="bCount">0 รายการ</span><span>ดูออเดอร์ · <span id="bTotal">฿0</span></span></button></div>
 
+<div class="sh" id="roomSheet" role="dialog" aria-modal="true" aria-label="รูปห้อง"><div class="pane">
+ <button class="x" type="button" data-close aria-label="ปิด">×</button>
+ <img id="roomImg" alt="">
+</div></div>
+
 <div class="sh" id="optSheet" role="dialog" aria-modal="true" aria-labelledby="optTitle"><div class="pane">
  <button class="x" type="button" data-close aria-label="ปิด">×</button>
  <h3 id="optTitle"></h3><div class="op" id="optPrice"></div>
@@ -349,6 +427,7 @@ button{cursor:pointer}
   <div id="lines"></div>
   <div class="tot"><span>รวม</span><span id="cTotal"></span></div>
   <form id="form" novalidate>
+   <div class="bkinfo" id="bkInfo" hidden></div>
    <label class="f"><span>ชื่อผู้จอง</span><input id="fName" autocomplete="name" required></label>
    <label class="f"><span>เบอร์โทร</span><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08x-xxx-xxxx" required></label>
    <label class="f"><span>โต๊ะ / ห้องที่จองไว้</span><span id="tblBox" style="display:contents"><input id="fTable" placeholder="เช่น โต๊ะ 5, ห้อง VIP 1" required></span><small class="op">สำหรับการจองที่ร้านยืนยันแล้วเท่านั้น</small></label>
@@ -503,7 +582,9 @@ button{cursor:pointer}
   <h3 id="tTitle">โต๊ะ / ห้อง</h3>
   <label class="f"><span>ชื่อโต๊ะ / ห้อง</span><input id="tName" placeholder="เช่น โต๊ะ 1, ห้อง VIP"></label>
   <label class="f"><span>จำนวนที่นั่ง</span><input id="tSeats" type="number" inputmode="numeric" min="1"></label>
-  <label class="f"><span>หมายเหตุ</span><input id="tNote" placeholder="เช่น ริมสวน, มีแอร์"></label>
+  <label class="f"><span>รายละเอียด</span><input id="tNote" placeholder="เช่น ริมสวน, มีแอร์, มีคาราโอเกะ"></label>
+  <label class="f"><span>ราคา (แสดงให้ลูกค้าเห็น)</span><input id="tPrice" placeholder="เช่น 1,500 บาท / 3 ชม., ไม่มีค่าห้อง"></label>
+  <label class="f"><span>ค่ามัดจำ (บาท)</span><input id="tDep" type="number" inputmode="numeric" min="0" placeholder="เว้นว่าง: ห้องคาราโอเกะ = 1000, อื่นๆ = ไม่มี"><small>ถ้ามีมัดจำ ลูกค้าต้องแนบสลิปโอนตอนจอง</small></label>
   <label class="chk" style="margin-top:10px"><input type="checkbox" id="tOn" checked>เปิดให้ลูกค้าเลือก</label>
   <div class="err" id="tErr" role="alert"></div>
   <div class="row"><button class="btn dan" type="button" id="tDel">ลบ</button><button class="btn" type="button" data-close>ยกเลิก</button><button class="btn pri" type="button" id="tSave">บันทึก</button></div>
@@ -551,18 +632,102 @@ $('menu').addEventListener('click', e => { const t = e.target.closest('[data-cat
 $('backCats').onclick = () => { if (history.state && history.state.cat != null) { try { history.back(); return; } catch (e) {} } view = null; render(); };
 addEventListener('popstate', e => { if (location.hash === '#admin') return; view = e.state && e.state.cat != null ? e.state.cat : null; render(); });
 // ---------- หน้าแรก ----------
-const isHome = () => !(history.state && history.state.menu) && location.hash !== '#menu';
-function showHome() { const on = isHome() && location.hash !== '#admin'; $('cust').classList.toggle('home-on', on); }
-function goMenu() { try { history.pushState({ menu: 1 }, ''); } catch (e) {} view = null; showHome(); if (D) render(); window.scrollTo(0, 0); }
-$('goMenu').onclick = goMenu; document.querySelectorAll('[data-gomenu]').forEach(b => b.onclick = goMenu);
+const curView = () => { const st = history.state || {}; return st.book ? 'book' : st.menu || location.hash === '#menu' ? 'menu' : location.hash === '#book' ? 'book' : 'home'; };
+function showHome() { $('cust').dataset.v = curView(); }
+// ดูเมนูจากหน้าแรก = ต้องกรอกข้อมูลการจองเอง / จากหน้าจองเสร็จ (withBooking) = ใช้ข้อมูลการจองที่เพิ่งทำ
+function goMenu(withBooking) {
+  if (withBooking !== true) { BK = null; try { sessionStorage.removeItem('nb-bk'); } catch (e) {} }
+  try { history.pushState({ menu: 1 }, ''); } catch (e) {} view = null; showHome(); if (D) render(); bkForm(); window.scrollTo(0, 0);
+}
+$('goMenu').onclick = goMenu;
 $('toHome').onclick = () => { try { history.pushState(null, '', location.pathname + location.search); } catch (e) {} showHome(); window.scrollTo(0, 0); };
 $('homeAdm').onclick = () => $('toAdmin').click();
-const BOOK_TXT = 'สวัสดีค่ะ ต้องการจองโต๊ะ / จองห้อง\nชื่อ:\nเบอร์โทร:\nวันที่:\nเวลา:\nจำนวนคน:\nโต๊ะ / ห้องที่ต้องการ:';
-document.querySelectorAll('#bookBtn,[data-book]').forEach(a => a.addEventListener('click', () => {
-  // มือถือ: เปิดแชท LINE ของร้านพร้อมข้อความจอง / คอมพิวเตอร์: หน้าเพิ่มเพื่อน (QR)
-  a.href = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ? 'https://line.me/R/oaMessage/@154glgok/?' + encodeURIComponent(BOOK_TXT) : 'https://lin.ee/6jYTnW5';
-}));
-addEventListener('popstate', showHome); addEventListener('hashchange', showHome);
+addEventListener('popstate', () => { showHome(); if (curView() === 'book') bookInit(); }); addEventListener('hashchange', showHome);
+
+// ---------- จองโต๊ะ / จองห้อง ----------
+let BK = null; // การจองที่เพิ่งทำ: สั่งอาหารล่วงหน้าโดยไม่ต้องกรอกข้อมูลการจองซ้ำ
+try { BK = JSON.parse(sessionStorage.getItem('nb-bk') || 'null'); } catch (e) {}
+let room = '', slipData = '';
+const ROOM_PH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M7 7V5h10v2M3 13h18"/></svg>';
+function goBook() { try { history.pushState({ book: 1 }, ''); } catch (e) {} showHome(); bookInit(); window.scrollTo(0, 0); }
+function bookInit() {
+  $('bForm').hidden = false; $('bDone').hidden = true; $('bErr').textContent = '';
+  if (!$('bDate').value) { $('bDate').min = ymd(today); $('bDate').value = $('fDate').value || ymd(today); }
+  if (!$('bTime').options.length) { $('bTime').innerHTML = $('fTime').innerHTML; $('bTime').value = $('fTime').value; }
+  try { const s = JSON.parse(localStorage.getItem('nb-who') || '{}'); if (s.n && !$('bName').value) $('bName').value = s.n; if (s.p && !$('bPhone').value) $('bPhone').value = s.p; } catch (e) {}
+  $('bankTxt').textContent = D.shop.bank || '';
+  renderRooms();
+}
+function renderRooms() {
+  const T = D.tables || [];
+  $('rooms').innerHTML = T.length ? T.map(t => `<button type="button" class="room${t.n === room ? ' on' : ''}" data-room="${esc(t.n)}" aria-pressed="${t.n === room}">
+    <span class="rimg"${t.img ? ` style="background-image:url('${esc(t.img)}')"` : ''}>${t.img ? '' : ROOM_PH}${t.poster ? `<span class="zoom" data-poster="${esc(t.poster)}" data-pn="${esc(t.n)}">ดูรูปห้อง</span>` : ''}</span>
+    <span class="rb2"><b>${esc(t.n)}</b>${t.seats ? `<span class="rn">รองรับสูงสุด ${esc(t.seats)} ท่าน</span>` : ''}${t.note ? `<span class="rn">${esc(t.note)}</span>` : ''}
+    <span class="rp">${t.price ? esc(t.price) : 'สอบถามราคาที่ร้าน'}</span>${t.deposit ? `<span class="rd">มัดจำ ${Number(t.deposit).toLocaleString('th-TH')} บาท</span>` : ''}</span></button>`).join('')
+    : '<p class="empty">ยังไม่มีรายการห้อง กรุณาติดต่อร้าน</p>';
+  const r = T.find(t => t.n === room), dep = r ? Number(r.deposit) || 0 : 0;
+  $('depBox').hidden = !dep; $('depAmt').textContent = dep.toLocaleString('th-TH');
+}
+$('rooms').addEventListener('click', e => { const z = e.target.closest('[data-poster]'); if (z) { $('roomImg').src = z.dataset.poster; $('roomImg').alt = 'รูป' + z.dataset.pn; show('roomSheet'); } const b = e.target.closest('[data-room]'); if (!b) return; room = b.dataset.room; renderRooms(); });
+$('bSlip').onchange = async () => {
+  const f = $('bSlip').files[0]; slipData = ''; $('slipPrev').hidden = true; if (!f) return;
+  try {
+    slipData = await new Promise((ok, no) => { const img = new Image(), u = URL.createObjectURL(f);
+      img.onload = () => { const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.85)); };
+      img.onerror = () => no(new Error('เปิดไฟล์รูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG')); img.src = u; });
+    $('slipPrev').src = slipData; $('slipPrev').hidden = false; $('bErr').textContent = '';
+  } catch (er) { $('bErr').textContent = er.message; }
+};
+$('bForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('bName').value.trim(), phone = $('bPhone').value.replace(/[^\d+]/g, ''), ds = $('bDate').value, pax = +$('bPax').value;
+  const [y, mo, da] = ds.split('-').map(Number), date = new Date(y, mo - 1, da);
+  const r = (D.tables || []).find(t => t.n === room), dep = r ? Number(r.deposit) || 0 : 0;
+  let err = '';
+  if (!ds || isNaN(date)) err = 'กรุณาเลือกวันที่';
+  else if (date < new Date(today.getFullYear(), today.getMonth(), today.getDate())) err = 'วันที่ต้องไม่ใช่วันที่ผ่านมาแล้ว';
+  else if (date.getDay() === 2) err = 'ร้านหยุดทุกวันอังคาร กรุณาเลือกวันอื่น';
+  else if (!(pax >= 1)) err = 'กรุณากรอกจำนวนลูกค้า';
+  else if ((D.tables || []).length && !r) err = 'กรุณาเลือกห้อง / โต๊ะ';
+  else if (!name) err = 'กรุณากรอกชื่อผู้จอง';
+  else if (phone.length < 9) err = 'กรุณากรอกเบอร์โทรให้ครบ';
+  else if (dep && !slipData) err = 'กรุณาแนบสลิปโอนมัดจำ ' + dep.toLocaleString('th-TH') + ' บาท';
+  $('bErr').textContent = err; if (err) return;
+  try { localStorage.setItem('nb-who', JSON.stringify({ n: name, p: $('bPhone').value.trim(), t: room })); } catch (e2) {}
+  $('bSub').disabled = true; $('bSub').textContent = 'กำลังบันทึกการจอง…';
+  google.script.run.withSuccessHandler(res => {
+    BK = { code: res.code, name: res.name, phone: res.phone, date: res.date, time: res.time, pax: res.pax, table: res.table };
+    const dt = new Date(...res.date.split('-').map((v, i) => i === 1 ? v - 1 : +v));
+    const txt = [`จองโต๊ะ/ห้อง ${res.code}`, `ชื่อ: ${res.name}`, `โทร: ${res.phone}`, `วันที่: วัน${days[dt.getDay()]} ${dt.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' })} เวลา ${res.time} น.`,
+      `ห้อง/โต๊ะ: ${res.table}`, `จำนวน: ${res.pax} คน`, res.deposit ? `มัดจำ ${Number(res.deposit).toLocaleString('th-TH')} บาท (แนบสลิปแล้ว)` : '', $('bNote').value.trim() ? 'หมายเหตุ: ' + $('bNote').value.trim() : ''].filter(Boolean).join('\n');
+    BK.txt = txt; try { sessionStorage.setItem('nb-bk', JSON.stringify(BK)); } catch (e3) {}
+    $('bCode').textContent = res.code; $('bSum').textContent = txt;
+    $('bForm').hidden = true; $('bDone').hidden = false; window.scrollTo(0, 0);
+    $('bSub').disabled = false; $('bSub').textContent = 'ยืนยันการจอง';
+    $('bNote').value = ''; $('bSlip').value = ''; slipData = ''; $('slipPrev').hidden = true;
+  }).withFailureHandler(er => {
+    $('bErr').textContent = (er && er.message || 'บันทึกไม่สำเร็จ').replace(/^Error:\s*/, '') + ' ลองอีกครั้ง';
+    $('bSub').disabled = false; $('bSub').textContent = 'ยืนยันการจอง';
+  }).bookTable({ name, phone: $('bPhone').value.trim(), date: ds, time: $('bTime').value, pax, table: room, note: $('bNote').value.trim(), slip: dep ? slipData : '' });
+});
+$('bToMenu').onclick = () => goMenu(true);
+$('bLine').addEventListener('click', () => {
+  $('bLine').href = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ? 'https://line.me/R/oaMessage/@154glgok/?' + encodeURIComponent((BK && BK.txt) || '') : 'https://lin.ee/6jYTnW5';
+  try { navigator.clipboard.writeText((BK && BK.txt) || '').catch(() => {}); } catch (e) {}
+});
+document.querySelectorAll('[data-book]').forEach(b => b.onclick = goBook);
+document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => $('toHome').click());
+// โหมดสั่งอาหารของการจอง: ซ่อนช่องข้อมูลการจองในตะกร้า
+function bkForm() {
+  const on = !!BK;
+  ['fName', 'fPhone', 'fPax'].forEach(id => $(id).closest('.f').hidden = on);
+  $('tblBox').closest('.f').hidden = on; $('fDate').closest('.row2').hidden = on; $('leadHint').hidden = on || !D.shop.leadHours;
+  $('draftBtn').hidden = on;
+  $('bkInfo').hidden = !on;
+  if (on) $('bkInfo').innerHTML = `สั่งอาหารสำหรับการจอง <b>${esc(BK.code)}</b><br>${esc(BK.name)} · ${esc(BK.date)} ${esc(BK.time)} น. · ${esc(BK.table)} · ${esc(BK.pax)} คน<br><button type="button" id="bkOff">ไม่ใช่การจองนี้? กรอกข้อมูลเอง</button>`;
+}
+$('form').addEventListener('click', e => { if (e.target.id === 'bkOff') { BK = null; try { sessionStorage.removeItem('nb-bk'); } catch (er) {} bkForm(); } });
+
 showHome();
 
 function render() {
@@ -648,7 +813,7 @@ $('lines').addEventListener('click', e => {
   if (p) cart[+p.dataset.cp].q++;
   save(); renderCart(); render();
 });
-$('openCart').onclick = () => { renderCart(); $('cartView').hidden = false; $('doneView').hidden = true; show('cartSheet'); };
+$('openCart').onclick = () => { renderCart(); bkForm(); $('cartView').hidden = false; $('doneView').hidden = true; show('cartSheet'); };
 
 // form: dates and times
 const pad = n => String(n).padStart(2, '0');
@@ -661,10 +826,13 @@ const days = ['อาทิตย์', 'จันทร์', 'อังคาร
 
 $('form').addEventListener('submit', e => {
   e.preventDefault();
-  const name = $('fName').value.trim(), phone = $('fPhone').value.replace(/[^\d+]/g, ''), ds = $('fDate').value, pax = +$('fPax').value;
+  let name = $('fName').value.trim(), phone = $('fPhone').value.replace(/[^\d+]/g, ''), ds = $('fDate').value, pax = +$('fPax').value;
+  if (BK) { name = BK.name; phone = String(BK.phone).replace(/[^\d+]/g, ''); ds = BK.date; pax = +BK.pax || 1; }
   const [y, mo, da] = ds.split('-').map(Number), date = new Date(y, mo - 1, da);
   let err = '';
   if (!cart.length) err = 'ยังไม่ได้เลือกเมนู';
+  else if (cart.some(l => byId[l.id].off)) err = 'มีเมนูที่หมดแล้วอยู่ในออเดอร์ กรุณาลบออก';
+  else if (BK) err = '';
   else if (!name) err = 'กรุณากรอกชื่อผู้จอง';
   else if (phone.length < 9) err = 'กรุณากรอกเบอร์โทรให้ครบ';
   else if (!$('fTable').value.trim()) err = 'กรุณาเลือกโต๊ะหรือห้องที่ร้านยืนยันการจองแล้ว';
@@ -673,16 +841,17 @@ $('form').addEventListener('submit', e => {
   else if (date.getDay() === 2) err = 'ร้านหยุดทุกวันอังคาร กรุณาเลือกวันอื่น';
   else if (!(pax >= 1)) err = 'กรุณากรอกจำนวนคน';
   else if (D.shop.leadHours && new Date(y, mo - 1, da, ...$('fTime').value.split(':').map(Number)) < Date.now() + D.shop.leadHours * 3600000) err = 'ต้องสั่งล่วงหน้าอย่างน้อย ' + D.shop.leadHours + ' ชั่วโมงก่อนเวลาจอง';
-  else if (cart.some(l => byId[l.id].off)) err = 'มีเมนูที่หมดแล้วอยู่ในออเดอร์ กรุณาลบออก';
   $('fErr').textContent = err; if (err) return;
-  try { localStorage.setItem('nb-who', JSON.stringify({ n: name, p: $('fPhone').value.trim(), t: $('fTable').value.trim() })); } catch (e) {}
+  if (!BK) { try { localStorage.setItem('nb-who', JSON.stringify({ n: name, p: $('fPhone').value.trim(), t: $('fTable').value.trim() })); } catch (e) {} }
   $('subBtn').disabled = true; $('subBtn').textContent = 'กำลังส่งออเดอร์…';
-  const payload = { name, phone: $('fPhone').value.trim(), date: ds, time: $('fTime').value, pax, note: $('fNote').value.trim(),
-    table: $('fTable').value.trim(), lines: cart.map(l => ({ id: l.id, q: l.q, o: l.o || '', g: l.g || [], t: l.t || [], note: l.note || '' })) };
+  const lines = cart.map(l => ({ id: l.id, q: l.q, o: l.o || '', g: l.g || [], t: l.t || [], note: l.note || '' }));
+  const payload = BK ? { booking: BK.code, phone: BK.phone, note: $('fNote').value.trim(), lines }
+    : { name, phone: $('fPhone').value.trim(), date: ds, time: $('fTime').value, pax, note: $('fNote').value.trim(), table: $('fTable').value.trim(), lines };
   google.script.run.withSuccessHandler(r => {
-    const txt = [r.code, `ออเดอร์ล่วงหน้า ${D.shop.name || ''}`, `ชื่อ: ${name}`, `โทร: ${payload.phone}`,
-      `วันที่: วัน${days[date.getDay()]} ${date.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' })} เวลา ${payload.time} น.`,
-      `โต๊ะ/ห้อง: ${payload.table}`, `จำนวน: ${pax} คน`, '', ...r.lines.map(l => `- ${l.name}${l.opt ? ' (' + l.opt + ')' : ''}${l.tops ? ' +' + l.tops : ''} x${l.q} = ${l.sum} บาท`),
+    const [ry, rm, rd] = String(r.date).split('-').map(Number), rdate = new Date(ry, rm - 1, rd);
+    const txt = [r.code, `ออเดอร์ล่วงหน้า ${D.shop.name || ''}`, `ชื่อ: ${r.name}`, `โทร: ${r.phone}`,
+      `วันที่: วัน${days[rdate.getDay()]} ${rdate.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' })} เวลา ${r.time} น.`,
+      `โต๊ะ/ห้อง: ${r.table}`, `จำนวน: ${r.pax} คน`, '', ...r.lines.map(l => `- ${l.name}${l.opt ? ' (' + l.opt + ')' : ''}${l.tops ? ' +' + l.tops : ''} x${l.q} = ${l.sum} บาท`),
       '', `รวม ${r.total.toLocaleString('th-TH')} บาท`, payload.note ? 'หมายเหตุ: ' + payload.note : ''].join('\n').trim();
     showDone(r.code, txt);
     try { localStorage.setItem('nb-pending', JSON.stringify({ code: r.code, txt })); localStorage.removeItem('nb-draft'); } catch (e) {}
@@ -744,6 +913,8 @@ function init(data) {
   if (sh.name) $('shopName').textContent = sh.name;
   if (sh.hours) $('shopHours').textContent = sh.hours;
   if (sh.closed) $('shopClosed').textContent = sh.closed;
+  if (sh.hours) $('homeHours').textContent = sh.hours;
+  if (sh.closed) $('homeClosed').textContent = sh.closed;
   const toMin = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + (m || 0); };
   let times = '';
   for (let m = toMin(sh.open || '09:00'); m <= toMin(sh.last || '22:30'); m += 30) times += `<option>${pad(Math.floor(m / 60))}:${pad(m % 60)}</option>`;
@@ -754,6 +925,7 @@ function init(data) {
     try { const w = JSON.parse(localStorage.getItem('nb-who') || '{}'); if (w.t && D.tables.some(t => t.n === w.t)) $('fTable').value = w.t; } catch (e) {}
   }
   restoreDraft();
+  if (curView() === 'book') bookInit();
   try { const pd = JSON.parse(localStorage.getItem('nb-pending') || 'null'); if (pd && pd.code) { showDone(pd.code, pd.txt); show('cartSheet'); } } catch (e) {}
   if (sh.leadHours) { $('leadHint').textContent = 'สั่งล่วงหน้าอย่างน้อย ' + sh.leadHours + ' ชั่วโมงก่อนเวลาจอง'; $('leadHint').hidden = false; }
   render();
@@ -830,7 +1002,7 @@ function renderOrders() {
     const ok = o.status !== WAIT;
     h += `<article class="tk${o.status === 'ยกเลิก' ? ' cancel' : ''}">
       <div><div class="tm">${esc(o.time)}</div><div class="tb">${esc(o.table || '-')}</div></div>
-      <div class="who"><b>${esc(o.name)}</b> · ${esc(o.pax)} คน<br><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><div class="mute">${esc(o.code)} · สั่งเมื่อ ${esc(o.created)}</div></div>
+      <div class="who"><b>${esc(o.name)}</b> · ${esc(o.pax)} คน<br><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><div class="mute">${esc(o.code)} · สั่งเมื่อ ${esc(o.created)}</div>${o.deposit ? `<div class="depi">มัดจำ ${baht(o.deposit)}${o.slip ? ` · <a href="${esc(o.slip)}" target="_blank" rel="noopener">ดูสลิปโอน</a>` : ' · ยังไม่มีสลิป'}</div>` : ''}${!o.items.length ? '<div class="depi bk">จองห้อง ยังไม่สั่งอาหาร</div>' : ''}</div>
       <button type="button" class="cf${ok ? ' ok' : ''}" data-cf="${esc(o.code)}" ${ok ? 'aria-pressed="true"' : ''}><span class="lamp"></span>${ok ? esc(o.status) : 'ยืนยันออเดอร์'}</button>
       <ul class="its">${o.items.map(i => `<li><span>${esc(i.n)} <b>x${esc(i.q)}</b>${i.opt || i.tops || i.note ? `<small>${esc([i.opt, i.tops ? '+' + i.tops : '', i.note ? 'หมายเหตุ: ' + i.note : ''].filter(Boolean).join(' · '))}</small>` : ''}</span><span>${baht(i.sum)}</span></li>`).join('')}</ul>
       <div class="tot"><span class="mute">${o.note ? 'หมายเหตุ: ' + esc(o.note) : ''}</span><span><select class="st" data-st="${esc(o.code)}" aria-label="เปลี่ยนสถานะ">${['รอยืนยัน', 'ส่งเข้าครัวแล้ว', 'เสร็จแล้ว', 'ยกเลิก'].map(s => `<option${s === o.status ? ' selected' : ''}>${s}</option>`).join('')}</select> <b>${baht(o.total)}</b></span></div>
@@ -944,6 +1116,7 @@ $('file').onchange = async () => {
     const data = await shrink(f, 900);
     const view = await call('uploadImage', t, data);
     if (t === 'hero') toast('เปลี่ยนรูปหน้าปกแล้ว');
+    else if (/^table:/.test(t)) { const tb = M.tables.find(x => 'table:' + x.n === t); if (tb) tb.view = view; renderTables(); toast('แนบรูปห้องแล้ว'); }
     else { const m = M.menu.find(x => x.id === t); m.view = view; renderMenu(); toast('แนบรูปแล้ว'); }
   } catch (e) { toast(e.message); if (box) box.classList.remove('busy'); }
 };
@@ -951,8 +1124,9 @@ $('file').onchange = async () => {
 // ---------- tables ----------
 let editT = null;
 function renderTables() {
-  $('tableList').innerHTML = M.tables.length ? M.tables.map(t => `<div class="ti">
-    <div><b>${esc(t.n)}</b>${t.seats ? ` · ${esc(t.seats)} ที่นั่ง` : ''}<div class="mute">${esc(t.note)}</div></div>
+  $('tableList').innerHTML = M.tables.length ? M.tables.map(t => `<div class="ti tir">
+    <button type="button" class="pic${t.view ? ' has' : ''}" data-img="table:${esc(t.n)}" aria-label="แนบรูป ${esc(t.n)}" ${t.view ? `style="background-image:url('${esc(t.view)}')"` : ''}>${t.view ? '' : '+ รูป'}</button>
+    <div><b>${esc(t.n)}</b>${t.seats ? ` · ${esc(t.seats)} ที่นั่ง` : ''}<div class="mute">${esc([t.note, t.price, t.deposit ? 'มัดจำ ' + t.deposit + ' บาท' : ''].filter(Boolean).join(' · '))}</div></div>
     <button type="button" class="sw${t.active ? ' on' : ''}" data-tsw="${esc(t.n)}" aria-label="เปิดใช้ ${esc(t.n)}" aria-pressed="${t.active}"></button>
     <button type="button" class="btn" data-ted="${esc(t.n)}">แก้ไข</button></div>`).join('')
     : '<p class="empty">ยังไม่มีโต๊ะ/ห้อง เพิ่มแล้วลูกค้าจะเลือกจากรายการได้ (ถ้ายังไม่มี ลูกค้าจะพิมพ์เอง)</p>';
@@ -960,20 +1134,22 @@ function renderTables() {
 function editTable(t) {
   editT = t ? t.n : null;
   $('tName').value = t ? t.n : ''; $('tSeats').value = t ? t.seats : ''; $('tNote').value = t ? t.note : ''; $('tOn').checked = t ? t.active : true;
+  $('tPrice').value = t ? t.price || '' : ''; $('tDep').value = t && t.depRaw !== '' && t.depRaw != null ? t.depRaw : '';
   $('tDel').hidden = !t; $('tDel').textContent = 'ลบ'; $('tDel').dataset.arm = ''; $('tErr').textContent = '';
   openDlg('tDlg');
 }
 $('addTable').onclick = () => editTable(null);
 $('tableList').addEventListener('click', async e => {
-  const ed = e.target.closest('[data-ted]'), sw = e.target.closest('[data-tsw]');
+  const ed = e.target.closest('[data-ted]'), sw = e.target.closest('[data-tsw]'), im = e.target.closest('[data-img]');
+  if (im) { imgTarget = im.dataset.img; $('file').value = ''; $('file').click(); return; }
   if (ed) editTable(M.tables.find(t => t.n === ed.dataset.ted));
   if (sw) {
     const t = M.tables.find(x => x.n === sw.dataset.tsw); t.active = !t.active; renderTables();
-    try { M.tables = await call('saveTable', t.n, t); renderTables(); } catch (er) { t.active = !t.active; renderTables(); toast(er.message); }
+    try { M.tables = await call('saveTable', t.n, Object.assign({}, t, { deposit: t.depRaw })); renderTables(); } catch (er) { t.active = !t.active; renderTables(); toast(er.message); }
   }
 });
 $('tSave').onclick = async () => {
-  try { M.tables = await call('saveTable', editT, { n: $('tName').value, seats: $('tSeats').value, note: $('tNote').value, active: $('tOn').checked }); renderTables(); closeDlg('tDlg'); toast('บันทึกแล้ว'); }
+  try { M.tables = await call('saveTable', editT, { n: $('tName').value, seats: $('tSeats').value, note: $('tNote').value, price: $('tPrice').value, deposit: $('tDep').value, active: $('tOn').checked }); renderTables(); closeDlg('tDlg'); toast('บันทึกแล้ว'); }
   catch (e) { $('tErr').textContent = e.message; }
 };
 $('tDel').onclick = async () => {
