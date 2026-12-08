@@ -185,7 +185,7 @@ button{cursor:pointer}
 #cust .row2{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){#cust .basket button{transition:none}}
 /* ---------- หน้าแอดมิน ---------- */
-#adm{--red:#e5262b;--green:#18a957}
+#adm{--red:#e5262b;--green:#18a957;--yellow:#d99a00;--blue:#2f6fd6}
 #adm .wrap{max-width:900px;margin:0 auto;padding:0 16px}
 #adm .top{position:sticky;top:0;z-index:5;background:var(--brown);color:#fff}
 #adm .top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
@@ -224,6 +224,15 @@ button{cursor:pointer}
 #adm .lamp{width:16px;height:16px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgb(229 38 43/.7);animation:blink 1s infinite}
 #adm .cf.ok{border-color:var(--green);color:var(--green)}
 #adm .cf.ok .lamp{background:var(--green);animation:none;box-shadow:0 0 8px var(--green)}
+#adm .cf.bk{border-color:var(--yellow);color:#8a6100}
+#adm .cf.bk .lamp{background:var(--yellow);animation:none;box-shadow:0 0 8px var(--yellow)}
+#adm .cf.bk.new{background:#fff6d6}
+#adm .cf.bk.new .lamp{animation:blinkY 1s infinite}
+#adm .cf.mv{border-color:var(--blue);color:var(--blue)}
+#adm .cf.mv .lamp{background:var(--blue);animation:none}
+#adm .cf.cx{border-color:#999;color:#777}
+#adm .cf.cx .lamp{background:#bbb;animation:none}
+@keyframes blinkY{0%,100%{opacity:1;box-shadow:0 0 0 0 rgb(217 154 0/.7)}50%{opacity:.25;box-shadow:0 0 0 8px rgb(217 154 0/0)}}
 @keyframes blink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgb(229 38 43/.7)}50%{opacity:.25;box-shadow:0 0 0 8px rgb(229 38 43/0)}}
 #adm .st{height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;padding:0 8px}
 #adm .empty{padding:40px 0;text-align:center;color:var(--mute)}
@@ -528,7 +537,7 @@ button{cursor:pointer}
 <main class="wrap">
   <section id="tab-orders">
     <div class="bar">
-      <select id="fStatus" aria-label="กรองสถานะ"><option value="">ทุกสถานะ</option><option>รอยืนยัน</option><option>ส่งเข้าครัวแล้ว</option><option>เสร็จแล้ว</option><option>ยกเลิก</option></select>
+      <select id="fStatus" aria-label="กรองสถานะ"><option value="">ทุกสถานะ</option><option>รอยืนยัน</option><option>ลงจองแล้ว</option><option>รับออเดอร์แล้ว</option><option>เลื่อนวัน</option><option>ยกเลิก</option></select>
       <label class="chk"><input type="checkbox" id="fPast">แสดงวันที่ผ่านมาแล้ว</label>
       <span class="sp"></span>
       <span class="mute" id="upd"></span>
@@ -1062,7 +1071,17 @@ google.script.run.withSuccessHandler(init).withFailureHandler(() => { $('menu').
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const baht = n => '฿' + Number(n || 0).toLocaleString('th-TH');
-const KITCHEN = 'ส่งเข้าครัวแล้ว', WAIT = 'รอยืนยัน';
+const WAIT = 'รอยืนยัน', BOOKED = 'ลงจองแล้ว', GOT = 'รับออเดอร์แล้ว';
+const newFood = o => o.status === BOOKED && o.items.length > 0; // ลูกค้าสั่งอาหารเข้ามา รอร้านกดรับออเดอร์
+function cfBtn(o) {
+  const st = o.status;
+  if (st === WAIT) return { c: '', t: 'ยืนยันการจอง', next: BOOKED };
+  if (newFood(o)) return { c: 'bk new', t: 'ลูกค้าสั่งอาหาร · กดรับออเดอร์', next: GOT };
+  if (st === BOOKED) return { c: 'bk', t: 'ลงจองแล้ว' };
+  if (st === GOT) return { c: 'ok', t: 'รับออเดอร์แล้ว' };
+  if (st === 'เลื่อนวัน') return { c: 'mv', t: 'เลื่อนวัน' };
+  return { c: 'cx', t: st || '-' };
+}
 let pin = '', role = '';
 try { pin = sessionStorage.getItem('nb-pin') || ''; } catch (e) {}
 const call = (fn, ...args) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(e => no(new Error(String(e && e.message || e).replace(/^Error:\s*/, '')))) [fn](pin, ...args));
@@ -1117,19 +1136,19 @@ async function loadOrders() {
 }
 function renderOrders() {
   const f = $('fStatus').value, list = orders.filter(o => !f || o.status === f);
-  const pend = orders.filter(o => o.status === WAIT).length;
+  const pend = orders.filter(o => o.status === WAIT || newFood(o)).length;
   $('pend').hidden = !pend; $('pend').textContent = pend;
   if (!list.length) { $('orders').innerHTML = '<p class="empty">ยังไม่มีออเดอร์</p>'; return; }
   let day = '', h = '';
   list.forEach(o => {
     if (o.date !== day) { day = o.date; h += `<h2 class="day">${esc(thDay(day))}</h2>`; }
-    const ok = o.status !== WAIT;
+    const cb = cfBtn(o);
     h += `<article class="tk${o.status === 'ยกเลิก' ? ' cancel' : ''}">
       <div><div class="tm">${esc(o.time)}${o.end ? `<small style="display:block;font-size:.6em">ถึง ${esc(o.end)}</small>` : ''}</div><div class="tb">${esc(o.table || '-')}</div></div>
       <div class="who"><b>${esc(o.name)}</b> · ${esc(o.pax)} คน<br><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><div class="mute">${esc(o.code)} · สั่งเมื่อ ${esc(o.created)}</div>${o.deposit ? `<div class="depi">มัดจำ ${baht(o.deposit)}${o.slip ? ` · <a href="${esc(o.slip)}" target="_blank" rel="noopener">ดูสลิปโอน</a>` : ' · ยังไม่มีสลิป'}</div>` : ''}${!o.items.length ? '<div class="depi bk">จองห้อง ยังไม่สั่งอาหาร</div>' : ''}</div>
-      <button type="button" class="cf${ok ? ' ok' : ''}" data-cf="${esc(o.code)}" ${ok ? 'aria-pressed="true"' : ''}><span class="lamp"></span>${ok ? esc(o.status) : 'ยืนยันออเดอร์'}</button>
+      <button type="button" class="cf ${cb.c}" data-cf="${esc(o.code)}"${cb.next ? ` data-next="${esc(cb.next)}"` : ' aria-pressed="true"'}><span class="lamp"></span>${esc(cb.t)}</button>
       <ul class="its">${o.fee ? `<li><span>ค่าห้อง ${esc(o.table)} <b>${esc(o.time)}–${esc(o.end)} (${esc(o.hours)} ชม.)</b></span><span>${baht(o.fee)}</span></li>` : ''}${o.items.map(i => `<li><span>${esc(i.n)} <b>x${esc(i.q)}</b>${i.opt || i.tops || i.note ? `<small>${esc([i.opt, i.tops ? '+' + i.tops : '', i.note ? 'หมายเหตุ: ' + i.note : ''].filter(Boolean).join(' · '))}</small>` : ''}</span><span>${baht(i.sum)}</span></li>`).join('')}</ul>
-      <div class="tot"><span class="mute">${o.note ? 'หมายเหตุ: ' + esc(o.note) : ''}</span><span><select class="st" data-st="${esc(o.code)}" aria-label="เปลี่ยนสถานะ">${['รอยืนยัน', 'ส่งเข้าครัวแล้ว', 'เสร็จแล้ว', 'ยกเลิก'].map(s => `<option${s === o.status ? ' selected' : ''}>${s}</option>`).join('')}</select> <b>${baht(o.total)}</b>${o.deposit ? `<small class="mute" style="display:block;text-align:right">หักมัดจำแล้วคงเหลือ ${baht(Math.max(o.total - o.deposit, 0))}</small>` : ''}</span></div>
+      <div class="tot"><span class="mute">${o.note ? 'หมายเหตุ: ' + esc(o.note) : ''}</span><span><select class="st" data-st="${esc(o.code)}" aria-label="เปลี่ยนสถานะ">${['รอยืนยัน', 'ลงจองแล้ว', 'รับออเดอร์แล้ว', 'เลื่อนวัน', 'ยกเลิก'].map(s => `<option${s === o.status ? ' selected' : ''}>${s}</option>`).join('')}</select> <b>${baht(o.total)}</b>${o.deposit ? `<small class="mute" style="display:block;text-align:right">หักมัดจำแล้วคงเหลือ ${baht(Math.max(o.total - o.deposit, 0))}</small>` : ''}</span></div>
     </article>`;
   });
   $('orders').innerHTML = h;
@@ -1140,7 +1159,7 @@ async function setStatus(code, st) {
   try { await call('setOrderStatus', code, st); toast(code + ' → ' + st); }
   catch (e) { o.status = prev; renderOrders(); toast(e.message); }
 }
-$('orders').addEventListener('click', e => { const b = e.target.closest('[data-cf]'); if (b && !b.classList.contains('ok')) setStatus(b.dataset.cf, KITCHEN); });
+$('orders').addEventListener('click', e => { const b = e.target.closest('[data-cf]'); if (b && b.dataset.next) setStatus(b.dataset.cf, b.dataset.next); });
 $('orders').addEventListener('change', e => { const s = e.target.closest('[data-st]'); if (s) setStatus(s.dataset.st, s.value); });
 $('fStatus').onchange = renderOrders;
 $('fPast').onchange = loadOrders;
