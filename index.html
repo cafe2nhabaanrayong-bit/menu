@@ -235,6 +235,22 @@ button{cursor:pointer}
 @keyframes blinkY{0%,100%{opacity:1;box-shadow:0 0 0 0 rgb(217 154 0/.7)}50%{opacity:.25;box-shadow:0 0 0 8px rgb(217 154 0/0)}}
 @keyframes blink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgb(229 38 43/.7)}50%{opacity:.25;box-shadow:0 0 0 8px rgb(229 38 43/0)}}
 #adm .st{height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;padding:0 8px}
+#adm.notmain .main-only{display:none!important}
+#adm .by{font-size:12.5px;color:var(--mute);text-align:right;margin-top:6px;line-height:1.5}
+#adm .calh{display:flex;align-items:center;gap:10px;padding:14px 0}
+#adm .calh b{flex:1;text-align:center;font-family:Kanit;font-size:20px}
+#adm .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+#adm .cal .wd{text-align:center;font-size:13px;color:var(--mute);padding:4px 0}
+#adm .cal button{min-height:64px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:4px}
+#adm .cal button b{font-size:18px}
+#adm .cal button small{font-size:11px;line-height:1.2}
+#adm .cal button.cl{background:#fde4e1;border-color:#f3b4ae;color:#b3261e}
+#adm .cal button.op{background:#e3f6ea;border-color:#9ed9b3;color:#156c35}
+#adm .cal button.td{outline:2px solid var(--acc)}
+#adm .cal button:disabled{opacity:.35;cursor:default}
+#adm .arow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px}
+#adm .arow .sp{flex:1}
+#adm .arow.off{opacity:.55}
 #adm .empty{padding:40px 0;text-align:center;color:var(--mute)}
 #adm .mi{display:grid;grid-template-columns:72px minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
 #adm .mi.off{opacity:.6}
@@ -388,6 +404,7 @@ button{cursor:pointer}
   <form id="bForm" novalidate>
    <h2 class="bh">1. วันและเวลาที่มาใช้บริการ</h2>
    <label class="f"><span>วันที่</span><input id="bDate" type="date" required></label>
+   <p class="err" id="bClosed" hidden style="margin:-4px 0 10px">ร้านหยุดวันที่เลือก กรุณาเลือกวันอื่น</p>
    <div class="row2">
     <label class="f"><span>เวลาเริ่ม</span><select id="bTime" required></select></label>
     <label class="f"><span>เวลาสิ้นสุด</span><select id="bEnd" required></select></label>
@@ -399,7 +416,7 @@ button{cursor:pointer}
    <div class="fee" id="feeBox" hidden>
     <div id="feeLines"></div>
    </div>
-   <p class="cafe" id="cafeNote" hidden><b>หมายเหตุ</b> โต๊ะที่จองอยู่ในโซนคาเฟ่ซึ่งเป็นพื้นที่ส่วนกลาง หากถึงเวลาที่จองแล้วมีลูกค้าท่านอื่นนั่งอยู่ ทางร้านขออนุญาตจัดโต๊ะอื่นให้แทน โดยไม่ต้องแจ้งให้ทราบล่วงหน้า ขออภัยในความไม่สะดวก และขอบคุณที่เข้าใจค่ะ</p>
+   <p class="cafe" id="cafeNote" hidden><b>หมายเหตุ</b> ทางร้านจะจัดโต๊ะให้ตามจำนวนลูกค้า เนื่องจากโต๊ะโซนคาเฟ่เป็นพื้นที่ส่วนกลาง หากถึงเวลาที่จองแล้วมีลูกค้าท่านอื่นนั่งอยู่ ทางร้านขออนุญาตจัดโต๊ะอื่นให้แทน โดยไม่ต้องแจ้งให้ทราบล่วงหน้า ขออภัยในความไม่สะดวก และขอบคุณที่เข้าใจค่ะ</p>
    <h2 class="bh">3. ข้อมูลผู้จอง</h2>
    <label class="f"><span>ชื่อผู้จอง</span><input id="bName" autocomplete="name" required></label>
    <label class="f"><span>เบอร์โทร</span><input id="bPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08x-xxx-xxxx" required></label>
@@ -486,7 +503,7 @@ button{cursor:pointer}
    <label class="f"><span>ชื่อผู้จอง</span><input id="fName" autocomplete="name" required></label>
    <label class="f"><span>เบอร์โทร</span><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08x-xxx-xxxx" required></label>
    <label class="f"><span>โต๊ะ / ห้องที่จองไว้</span><span id="tblBox" style="display:contents"><input id="fTable" placeholder="เช่น โต๊ะ 5, ห้อง VIP 1" required></span><small class="op">สำหรับการจองที่ร้านยืนยันแล้วเท่านั้น</small></label>
-   <p class="cafe" id="cafeNote2" hidden><b>หมายเหตุ</b> โต๊ะที่จองอยู่ในโซนคาเฟ่ซึ่งเป็นพื้นที่ส่วนกลาง หากถึงเวลาที่จองแล้วมีลูกค้าท่านอื่นนั่งอยู่ ทางร้านขออนุญาตจัดโต๊ะอื่นให้แทน โดยไม่ต้องแจ้งให้ทราบล่วงหน้า ขออภัยในความไม่สะดวก และขอบคุณที่เข้าใจค่ะ</p>
+   <p class="cafe" id="cafeNote2" hidden><b>หมายเหตุ</b> ทางร้านจะจัดโต๊ะให้ตามจำนวนลูกค้า เนื่องจากโต๊ะโซนคาเฟ่เป็นพื้นที่ส่วนกลาง หากถึงเวลาที่จองแล้วมีลูกค้าท่านอื่นนั่งอยู่ ทางร้านขออนุญาตจัดโต๊ะอื่นให้แทน โดยไม่ต้องแจ้งให้ทราบล่วงหน้า ขออภัยในความไม่สะดวก และขอบคุณที่เข้าใจค่ะ</p>
    <div class="row2">
     <label class="f"><span>วันที่จอง</span><input id="fDate" type="date" required></label>
     <label class="f"><span>เวลา</span><select id="fTime" required></select></label>
@@ -515,8 +532,8 @@ button{cursor:pointer}
 <div id="adm" hidden>
 <div id="loginV" class="login">
   <h1>admin หน้าบ้าน</h1>
-  <p class="mute">ใส่รหัสแอดมิน<br>(ดูได้ในแท็บ "ตั้งค่า" ของ Google Sheet)</p>
-  <form id="loginF"><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" aria-label="รหัส"><button class="btn pri" type="submit">เข้าสู่ระบบ</button></form>
+  <p class="mute">ใส่เบอร์โทรที่ลงทะเบียนเป็นแอดมิน<br>หรือรหัสเจ้าของร้าน (แท็บ "ตั้งค่า" ใน Google Sheet)</p>
+  <form id="loginF"><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" aria-label="เบอร์โทรหรือรหัส" placeholder="เบอร์โทร / รหัส"><button class="btn pri" type="submit">เข้าสู่ระบบ</button></form>
   <div class="err" id="loginErr" role="alert"></div>
   <button class="btn" type="button" data-back style="width:100%;margin-top:12px">กลับหน้าลูกค้า</button>
 </div>
@@ -529,6 +546,8 @@ button{cursor:pointer}
     <button type="button" data-tab="menu">จัดการเมนู</button>
     <button type="button" data-tab="tables" class="owner-only">จัดการโต๊ะ</button>
     <button type="button" data-tab="doc" class="owner-only">ใบเสนอราคา / ใบแจ้งหนี้</button>
+    <button type="button" data-tab="holiday" class="owner-only">วันหยุดร้าน</button>
+    <button type="button" data-tab="admins" class="main-only">แอดมิน</button>
   </nav>
   <button type="button" class="lnk" data-back>หน้าลูกค้า</button>
   <button type="button" class="lnk" id="logout">ออกจากระบบ</button>
@@ -558,6 +577,19 @@ button{cursor:pointer}
   <section id="tab-tables" hidden>
     <div class="bar"><span class="mute sp">ลูกค้าจะเลือกโต๊ะ/ห้องจากรายการที่เปิดใช้อยู่</span><button class="btn pri" type="button" id="addTable">+ เพิ่มโต๊ะ/ห้อง</button></div>
     <div id="tableList"></div>
+  </section>
+
+  <section id="tab-holiday" hidden>
+    <div class="calh"><button class="btn" type="button" id="calPrev" aria-label="เดือนก่อน">‹</button><b id="calMonth"></b><button class="btn" type="button" id="calNext" aria-label="เดือนถัดไป">›</button></div>
+    <p class="mute">แตะวันที่เพื่อสลับ <b style="color:#b3261e">หยุด</b> / <b style="color:#156c35">เปิด</b> · ปกติร้านหยุดทุกวันอังคาร ถ้าวันอังคารไหนเปิด แตะให้เป็นเปิดพิเศษ · ลูกค้าจะจองวันที่ร้านหยุดไม่ได้</p>
+    <div class="cal" id="cal"></div>
+  </section>
+
+  <section id="tab-admins" hidden>
+    <p class="mute">แอดมินแต่ละคนเข้าระบบด้วยเบอร์โทรของตัวเอง เวลากดรับจอง / รับออเดอร์ ระบบจะบันทึกชื่อคนกดไว้ในการ์ดออเดอร์และใน Google Sheet</p>
+    <form class="bar" id="aForm"><input class="in" id="aPhone" type="tel" inputmode="tel" placeholder="เบอร์โทร" aria-label="เบอร์โทร"><input class="in" id="aName" placeholder="ชื่อที่จะแสดง" aria-label="ชื่อ"><button class="btn pri" type="submit">+ เพิ่มแอดมิน</button></form>
+    <div class="err" id="aErr" role="alert"></div>
+    <div id="aList"><p class="empty">กำลังโหลด…</p></div>
   </section>
 
   <section id="tab-doc" hidden>
@@ -708,8 +740,8 @@ const ROOM_PH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 function goBook() { try { history.pushState({ book: 1 }, ''); } catch (e) {} showHome(); bookInit(); window.scrollTo(0, 0); }
 function bookInit() {
   $('bForm').hidden = false; $('bDone').hidden = true; $('bErr').textContent = '';
-  if (!$('bDate').value) { $('bDate').min = ymd(today); $('bDate').value = $('fDate').value || ymd(today); }
-  if (!$('bTime').options.length) { $('bTime').innerHTML = slots(7 * 60, 21 * 60).map(t => `<option${t === '18:00' ? ' selected' : ''}>${t}</option>`).join(''); fillEnd(); }
+  if (!$('bDate').value) { $('bDate').min = ymd(today); let d0 = new Date(today); for (let i = 0; i < 60 && isClosedDay(ymd(d0)); i++) d0.setDate(d0.getDate() + 1); $('bDate').value = ymd(d0); }
+  if (!$('bTime').options.length) { $('bTime').innerHTML = slots(7 * 60, 21 * 60).map(t => `<option${t === '17:00' ? ' selected' : ''}>${t}</option>`).join(''); fillEnd(); }
   try { const s = JSON.parse(localStorage.getItem('nb-who') || '{}'); if (s.n && !$('bName').value) $('bName').value = s.n; if (s.p && !$('bPhone').value) $('bPhone').value = s.p; } catch (e) {}
   $('bankTxt').textContent = D.shop.bank || '';
   renderRooms(); loadBusy();
@@ -726,7 +758,7 @@ const bt = n => Number(n || 0).toLocaleString('th-TH');
 const slots = (a, b) => { const o = []; for (let m = a; m <= b; m += 30) o.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')); return o; };
 function fillEnd() {
   const st = hmMin($('bTime').value), old = $('bEnd').value, list = slots(st + 30, 23 * 60);
-  const def = list.includes(old) ? old : list[Math.min(list.length - 1, 5)]; // ค่าเริ่มต้น = เริ่ม + 3 ชม.
+  const def = list.includes(old) ? old : list[list.length - 1]; // ค่าเริ่มต้น 17:00–23:00
   $('bEnd').innerHTML = list.map(t => `<option${t === def ? ' selected' : ''}>${t}</option>`).join('');
 }
 const durH = () => Math.max(0, (hmMin($('bEnd').value) - hmMin($('bTime').value)) / 60);
@@ -759,9 +791,12 @@ function renderRooms() {
   if (msg) $('bErr').textContent = msg;
 }
 let BUSY = [], BUSY_D = '';
+// วันหยุดร้าน: ค่าที่แอดมินกำหนดในปฏิทินก่อน ถ้าไม่มีใช้ หยุดทุกวันอังคาร
+function isClosedDay(ds) { const o = (D && D.shop && D.shop.days) || {}; if (o[ds]) return o[ds] === 'หยุด'; const [y, m, d] = String(ds).split('-').map(Number); return new Date(y, m - 1, d).getDay() === (D && D.shop && D.shop.closedDay != null ? D.shop.closedDay : 2); }
 const hmMin = s => { const m = String(s || '').match(/(\d{1,2}):(\d{2})/); return m ? m[1] * 60 + +m[2] : 0; };
 function loadBusy() {
   const d = $('bDate').value; if (!d) return;
+  $('bClosed').hidden = !isClosedDay(d);
   google.script.run.withSuccessHandler(x => { if ($('bDate').value === d) { BUSY = x || []; BUSY_D = d; renderRooms(); } }).withFailureHandler(() => {}).busyRooms(d);
 }
 $('bDate').addEventListener('change', loadBusy); $('bDate').addEventListener('input', loadBusy);
@@ -784,7 +819,7 @@ $('bForm').addEventListener('submit', e => {
   let err = '';
   if (!ds || isNaN(date)) err = 'กรุณาเลือกวันที่';
   else if (date < new Date(today.getFullYear(), today.getMonth(), today.getDate())) err = 'วันที่ต้องไม่ใช่วันที่ผ่านมาแล้ว';
-  else if (date.getDay() === 2) err = 'ร้านหยุดทุกวันอังคาร กรุณาเลือกวันอื่น';
+  else if (isClosedDay(ds)) err = 'ร้านหยุดวันที่เลือก กรุณาเลือกวันอื่น';
   else if (!(pax >= 1)) err = 'กรุณากรอกจำนวนลูกค้า';
   else if ((D.tables || []).length && !r) err = 'กรุณาเลือกห้อง / โต๊ะ';
   else if (!name) err = 'กรุณากรอกชื่อผู้จอง';
@@ -798,7 +833,7 @@ $('bForm').addEventListener('submit', e => {
     BK = { code: res.code, name: res.name, phone: res.phone, date: res.date, time: res.time, pax: res.pax, table: res.table };
     const dt = new Date(...res.date.split('-').map((v, i) => i === 1 ? v - 1 : +v));
     const txt = [`จองโต๊ะ/ห้อง ${res.code}`, `ชื่อ: ${res.name}`, `โทร: ${res.phone}`, `วันที่: วัน${days[dt.getDay()]} ${dt.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' })} เวลา ${res.time}${res.end ? '–' + res.end : ''} น.`,
-      `ห้อง/โต๊ะ: ${res.table}`, `จำนวน: ${res.pax} คน`, res.fee ? `ค่าห้อง ${res.hours} ชม.: ${bt(res.fee)} บาท` : '', res.deposit ? `มัดจำ ${bt(res.deposit)} บาท (แนบสลิปแล้ว หักท้ายบิล)` : '', res.fee ? `คงเหลือชำระวันมาใช้บริการ: ${bt(Math.max(res.fee - res.deposit, 0))} บาท (ยังไม่รวมอาหาร)` : '', res.deposit ? 'เงื่อนไขมัดจำ: ค่ามัดจำจะนำไปหักออกจากยอดค่าใช้จ่ายในวันที่มาใช้บริการ หากทำการจองแล้วไม่มาใช้บริการตามวันและเวลาที่จอง ทางร้านขอสงวนสิทธิ์ไม่คืนเงินมัดจำในทุกกรณี' : '', !res.deposit && !res.fee ? 'หมายเหตุ: โต๊ะที่จองอยู่ในโซนคาเฟ่ซึ่งเป็นพื้นที่ส่วนกลาง หากถึงเวลาที่จองแล้วมีลูกค้าท่านอื่นนั่งอยู่ ทางร้านขออนุญาตจัดโต๊ะอื่นให้แทน โดยไม่ต้องแจ้งให้ทราบล่วงหน้า ขออภัยในความไม่สะดวก และขอบคุณที่เข้าใจค่ะ' : '', $('bNote').value.trim() ? 'หมายเหตุ: ' + $('bNote').value.trim() : ''].filter(Boolean).join('\n');
+      `ห้อง/โต๊ะ: ${res.table}`, `จำนวน: ${res.pax} คน`, res.fee ? `ค่าห้อง ${res.hours} ชม.: ${bt(res.fee)} บาท` : '', res.deposit ? `มัดจำ ${bt(res.deposit)} บาท (แนบสลิปแล้ว หักท้ายบิล)` : '', res.fee ? `คงเหลือชำระวันมาใช้บริการ: ${bt(Math.max(res.fee - res.deposit, 0))} บาท (ยังไม่รวมอาหาร)` : '', res.deposit ? 'เงื่อนไขมัดจำ: ค่ามัดจำจะนำไปหักออกจากยอดค่าใช้จ่ายในวันที่มาใช้บริการ หากทำการจองแล้วไม่มาใช้บริการตามวันและเวลาที่จอง ทางร้านขอสงวนสิทธิ์ไม่คืนเงินมัดจำในทุกกรณี' : '', !res.deposit && !res.fee ? 'หมายเหตุ: ทางร้านจะจัดโต๊ะให้ตามจำนวนลูกค้า เนื่องจากโต๊ะโซนคาเฟ่เป็นพื้นที่ส่วนกลาง หากถึงเวลาที่จองแล้วมีลูกค้าท่านอื่นนั่งอยู่ ทางร้านขออนุญาตจัดโต๊ะอื่นให้แทน โดยไม่ต้องแจ้งให้ทราบล่วงหน้า ขออภัยในความไม่สะดวก และขอบคุณที่เข้าใจค่ะ' : '', $('bNote').value.trim() ? 'หมายเหตุ: ' + $('bNote').value.trim() : ''].filter(Boolean).join('\n');
     BK.txt = txt; try { sessionStorage.setItem('nb-bk', JSON.stringify(BK)); } catch (e3) {}
     $('bCode').textContent = res.code; $('bSum').textContent = txt;
     $('bForm').hidden = true; $('bDone').hidden = false; window.scrollTo(0, 0);
@@ -969,7 +1004,7 @@ $('form').addEventListener('submit', e => {
   else if (!$('fTable').value.trim()) err = 'กรุณาเลือกโต๊ะหรือห้องที่ร้านยืนยันการจองแล้ว';
   else if (!ds || isNaN(date)) err = 'กรุณาเลือกวันที่จอง';
   else if (date < new Date(today.getFullYear(), today.getMonth(), today.getDate())) err = 'วันที่จองต้องไม่ใช่วันที่ผ่านมาแล้ว';
-  else if (date.getDay() === 2) err = 'ร้านหยุดทุกวันอังคาร กรุณาเลือกวันอื่น';
+  else if (isClosedDay(ds)) err = 'ร้านหยุดวันที่เลือก กรุณาเลือกวันอื่น';
   else if (!(pax >= 1)) err = 'กรุณากรอกจำนวนคน';
   else if (D.shop.leadHours && new Date(y, mo - 1, da, ...$('fTime').value.split(':').map(Number)) < Date.now() + D.shop.leadHours * 3600000) err = 'ต้องสั่งล่วงหน้าอย่างน้อย ' + D.shop.leadHours + ' ชั่วโมงก่อนเวลาจอง';
   $('fErr').textContent = err; if (err) return;
@@ -1093,9 +1128,9 @@ async function enter() {
   try {
     const r = await call('adminLogin'); role = (r && r.role) || 'owner';
     try { sessionStorage.setItem('nb-pin', pin); } catch (e) {}
-    $('adm').classList.toggle('staff', role !== 'owner');
-    $('roleName').textContent = role === 'owner' ? 'admin' : 'พนักงาน';
-    if (role !== 'owner' && (!$('tab-tables').hidden || !$('tab-doc').hidden)) document.querySelector('[data-tab=orders]').click();
+    $('adm').classList.toggle('staff', role === 'staff'); $('adm').classList.toggle('notmain', role !== 'owner');
+    $('roleName').textContent = (r && r.name) || 'admin';
+    if ((role === 'staff' && (!$('tab-tables').hidden || !$('tab-doc').hidden || !$('tab-holiday').hidden)) || (role !== 'owner' && !$('tab-admins').hidden)) document.querySelector('[data-tab=orders]').click();
     $('loginV').hidden = true; $('app').hidden = false; $('pin').value = '';
     loadOrders(); loadMenu(); clearInterval(timer); timer = setInterval(loadOrders, 30000);
   }
@@ -1115,7 +1150,7 @@ function showAdmin(on) {
 const goAdmin = on => { try { if (on) location.hash = 'admin'; else history.replaceState(null, '', location.pathname + location.search); } catch (e) {} showAdmin(on); if (!on && typeof showHome === 'function') showHome(); };
 $('toAdmin').onclick = () => goAdmin(true);
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => goAdmin(false));
-$('logout').onclick = () => { pin = ''; role = ''; try { sessionStorage.removeItem('nb-pin'); } catch (e) {} clearInterval(timer); timer = null; $('app').hidden = true; $('loginV').hidden = false; $('adm').classList.remove('staff'); };
+$('logout').onclick = () => { pin = ''; role = ''; try { sessionStorage.removeItem('nb-pin'); } catch (e) {} clearInterval(timer); timer = null; $('app').hidden = true; $('loginV').hidden = false; $('adm').classList.remove('staff', 'notmain'); };
 addEventListener('hashchange', () => showAdmin(location.hash === '#admin'));
 if (location.hash === '#admin') showAdmin(true);
 addEventListener('DOMContentLoaded', () => { if (window.NB_ADMIN && $('adm').hidden) showAdmin(true); });
@@ -1123,8 +1158,10 @@ addEventListener('DOMContentLoaded', () => { if (window.NB_ADMIN && $('adm').hid
 // ---------- tabs ----------
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
   document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b));
-  ['orders', 'menu', 'tables', 'doc'].forEach(t => $('tab-' + t).hidden = t !== b.dataset.tab);
+  ['orders', 'menu', 'tables', 'doc', 'holiday', 'admins'].forEach(t => $('tab-' + t).hidden = t !== b.dataset.tab);
   if (b.dataset.tab === 'doc') docInit();
+  if (b.dataset.tab === 'holiday') loadCal();
+  if (b.dataset.tab === 'admins') loadAdmins();
 });
 
 // ---------- orders ----------
@@ -1146,17 +1183,66 @@ function renderOrders() {
     h += `<article class="tk${o.status === 'ยกเลิก' ? ' cancel' : ''}">
       <div><div class="tm">${esc(o.time)}${o.end ? `<small style="display:block;font-size:.6em">ถึง ${esc(o.end)}</small>` : ''}</div><div class="tb">${esc(o.table || '-')}</div></div>
       <div class="who"><b>${esc(o.name)}</b> · ${esc(o.pax)} คน<br><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><div class="mute">${esc(o.code)} · สั่งเมื่อ ${esc(o.created)}</div>${o.deposit ? `<div class="depi">มัดจำ ${baht(o.deposit)}${o.slip ? ` · <a href="${esc(o.slip)}" target="_blank" rel="noopener">ดูสลิปโอน</a>` : ' · ยังไม่มีสลิป'}</div>` : ''}${!o.items.length ? '<div class="depi bk">จองห้อง ยังไม่สั่งอาหาร</div>' : ''}</div>
-      <button type="button" class="cf ${cb.c}" data-cf="${esc(o.code)}"${cb.next ? ` data-next="${esc(cb.next)}"` : ' aria-pressed="true"'}><span class="lamp"></span>${esc(cb.t)}</button>
+      <button type="button" class="cf ${cb.c}" data-cf="${esc(o.code)}"${cb.next ? ` data-next="${esc(cb.next)}"` : ' aria-pressed="true"'}><span class="lamp"></span>${esc(cb.t)}</button>${o.bookedBy || (o.gotBy && o.status === GOT) || o.lastBy ? `<div class="by">${o.bookedBy ? 'ลงจองโดย ' + esc(o.bookedBy) + '<br>' : ''}${o.gotBy && o.status === GOT ? 'รับออเดอร์โดย ' + esc(o.gotBy) + '<br>' : ''}${o.lastBy && !/^(ลงจองแล้ว|รับออเดอร์แล้ว) /.test(o.lastBy) ? 'ล่าสุด: ' + esc(o.lastBy) : ''}</div>` : ''}
       <ul class="its">${o.fee ? `<li><span>ค่าห้อง ${esc(o.table)} <b>${esc(o.time)}–${esc(o.end)} (${esc(o.hours)} ชม.)</b></span><span>${baht(o.fee)}</span></li>` : ''}${o.items.map(i => `<li><span>${esc(i.n)} <b>x${esc(i.q)}</b>${i.opt || i.tops || i.note ? `<small>${esc([i.opt, i.tops ? '+' + i.tops : '', i.note ? 'หมายเหตุ: ' + i.note : ''].filter(Boolean).join(' · '))}</small>` : ''}</span><span>${baht(i.sum)}</span></li>`).join('')}</ul>
       <div class="tot"><span class="mute">${o.note ? 'หมายเหตุ: ' + esc(o.note) : ''}</span><span><select class="st" data-st="${esc(o.code)}" aria-label="เปลี่ยนสถานะ">${['รอยืนยัน', 'ลงจองแล้ว', 'รับออเดอร์แล้ว', 'เลื่อนวัน', 'ยกเลิก'].map(s => `<option${s === o.status ? ' selected' : ''}>${s}</option>`).join('')}</select> <b>${baht(o.total)}</b>${o.deposit ? `<small class="mute" style="display:block;text-align:right">หักมัดจำแล้วคงเหลือ ${baht(Math.max(o.total - o.deposit, 0))}</small>` : ''}</span></div>
     </article>`;
   });
   $('orders').innerHTML = h;
 }
+// ---------- วันหยุดร้าน ----------
+let calM = null, HOL = {};
+const ymd2 = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+async function loadCal() {
+  if (!calM) { const n = new Date(); calM = new Date(n.getFullYear(), n.getMonth(), 1); }
+  try { HOL = {}; (await call('adminHolidays')).forEach(h => HOL[h.d] = h.st); } catch (e) { toast(e.message); }
+  drawCal();
+}
+function drawCal() {
+  const y = calM.getFullYear(), m = calM.getMonth(), first = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate(), t = ymd2(new Date());
+  $('calMonth').textContent = calM.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' });
+  let h = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].map(w => `<div class="wd">${w}</div>`).join('') + '<div></div>'.repeat(first);
+  for (let d = 1; d <= n; d++) {
+    const ds = ymd2(new Date(y, m, d)), wd = new Date(y, m, d).getDay(), def = wd === 2, ov = HOL[ds], closed = ov ? ov === 'หยุด' : def;
+    const lab = ov === 'หยุด' ? 'หยุด' : ov === 'เปิด' ? 'เปิดพิเศษ' : def ? 'หยุดประจำ' : 'เปิด';
+    h += `<button type="button" class="${closed ? 'cl' : ov ? 'op' : ''}${ds === t ? ' td' : ''}" data-cal="${ds}"${ds < t ? ' disabled' : ''}><b>${d}</b><small>${lab}</small></button>`;
+  }
+  $('cal').innerHTML = h;
+}
+$('calPrev').onclick = () => { calM.setMonth(calM.getMonth() - 1); drawCal(); };
+$('calNext').onclick = () => { calM.setMonth(calM.getMonth() + 1); drawCal(); };
+$('cal').addEventListener('click', async e => {
+  const b = e.target.closest('[data-cal]'); if (!b || b.disabled) return;
+  const ds = b.dataset.cal, [y, m, d] = ds.split('-').map(Number), def = new Date(y, m - 1, d).getDay() === 2;
+  const closed = HOL[ds] ? HOL[ds] === 'หยุด' : def, want = !closed, st = want === def ? '' : want ? 'หยุด' : 'เปิด';
+  const prev = HOL[ds]; if (st) HOL[ds] = st; else delete HOL[ds]; drawCal();
+  try { HOL = {}; (await call('setHoliday', ds, st, '')).forEach(h => HOL[h.d] = h.st); drawCal(); toast(ds + (want ? ' ร้านหยุด' : ' ร้านเปิด')); }
+  catch (er) { if (prev) HOL[ds] = prev; else delete HOL[ds]; drawCal(); toast(er.message); }
+});
+// ---------- รายชื่อแอดมิน (เฉพาะรหัสเจ้าของร้าน) ----------
+function drawAdmins(list) {
+  $('aList').innerHTML = list.length ? list.map(a => `<div class="arow${a.active ? '' : ' off'}"><div class="sp"><b>${esc(a.name)}</b><br><span class="mute">${esc(a.phone)}</span></div>
+    <button class="btn" type="button" data-aon="${esc(a.phone)}" data-n="${esc(a.name)}" data-act="${a.active ? 0 : 1}">${a.active ? 'เปิดใช้อยู่' : 'ปิดใช้'}</button>
+    <button class="btn dan" type="button" data-adel="${esc(a.phone)}">ลบ</button></div>`).join('') : '<p class="empty">ยังไม่มีแอดมิน เพิ่มด้วยเบอร์โทรและชื่อด้านบน</p>';
+}
+async function loadAdmins() { try { drawAdmins(await call('listAdmins')); } catch (e) { $('aList').innerHTML = `<p class="empty">${esc(e.message)}</p>`; } }
+$('aForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('aErr').textContent = '';
+  try { drawAdmins(await call('saveAdmin', { phone: $('aPhone').value, name: $('aName').value, active: true })); $('aPhone').value = ''; $('aName').value = ''; toast('เพิ่มแอดมินแล้ว'); }
+  catch (er) { $('aErr').textContent = er.message; }
+});
+$('aList').addEventListener('click', async e => {
+  const t = e.target.closest('[data-aon]'), d = e.target.closest('[data-adel]');
+  try {
+    if (t) drawAdmins(await call('saveAdmin', { phone: t.dataset.aon, name: t.dataset.n, active: t.dataset.act === '1' }));
+    if (d) { if (d.dataset.sure !== '1') { d.dataset.sure = '1'; d.textContent = 'กดอีกครั้งเพื่อลบ'; return; } drawAdmins(await call('deleteAdmin', d.dataset.adel)); toast('ลบแล้ว'); }
+  } catch (er) { toast(er.message); }
+});
+
 async function setStatus(code, st) {
   const o = orders.find(x => x.code === code); const prev = o.status;
   o.status = st; renderOrders();
-  try { await call('setOrderStatus', code, st); toast(code + ' → ' + st); }
+  try { const r = await call('setOrderStatus', code, st); if (r && r.by) { if (st === BOOKED) o.bookedBy = r.by; if (st === GOT) o.gotBy = r.by; o.lastBy = st + ' · ' + r.by; renderOrders(); } toast(code + ' → ' + st); }
   catch (e) { o.status = prev; renderOrders(); toast(e.message); }
 }
 $('orders').addEventListener('click', e => { const b = e.target.closest('[data-cf]'); if (b && b.dataset.next) setStatus(b.dataset.cf, b.dataset.next); });
@@ -1227,7 +1313,7 @@ $('menuList').addEventListener('click', async e => {
     const m = M.menu.find(x => x.id === sw.dataset.sw); m.active = !m.active; renderMenu();
     try { await call('setMenuActive', m.id, m.active); toast(m.n + (m.active ? ' มีขาย' : ' หมด')); } catch (er) { m.active = !m.active; renderMenu(); toast(er.message); }
   }
-  if (im && role === 'owner') { imgTarget = im.dataset.img; $('file').value = ''; $('file').click(); }
+  if (im && role !== 'staff') { imgTarget = im.dataset.img; $('file').value = ''; $('file').click(); }
 });
 $('mSave').onclick = async () => {
   const it = { id: editId, cat: $('mCat').value.trim(), n: $('mName').value.trim(), p: $('mPrice').value, o: $('mOpt').value, g: $('mGrp').value, active: $('mOn').checked };
