@@ -210,6 +210,9 @@ button{cursor:pointer}
 #adm .day{font-size:22px;margin:18px 0 8px;color:var(--brown)}
 #adm .tk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 16px;align-items:start}
 #adm .tk.cancel{opacity:.55}
+#adm .tk:not(.open) .its,#adm .tk:not(.open) .tot{display:none}
+#adm .more{grid-column:2/4;justify-self:start;margin-top:6px;border:1px solid var(--line);background:var(--soft);color:inherit;border-radius:18px;height:36px;padding:0 14px;font:inherit;font-size:14px;cursor:pointer}
+#adm .more b{font-family:Kanit}
 #adm .tm{font-family:Kanit;font-size:30px;line-height:1;color:var(--ink)}
 #adm .tb{font-family:Kanit;font-size:15px;color:var(--brown);margin-top:6px}
 #adm .who b{font-size:18px}
@@ -357,7 +360,7 @@ button{cursor:pointer}
 #adm .login .btn{width:100%;margin-top:12px;height:52px}
 @media(max-width:600px){#adm .tk{grid-template-columns:minmax(0,1fr) auto}
 #adm .tk .who{grid-column:1/3;grid-row:2}
-#adm .its,#adm .tot{grid-column:1/3}
+#adm .its,#adm .tot,#adm .more{grid-column:1/3}
 #adm .mi{grid-template-columns:60px minmax(0,1fr) auto}
 #adm .mi .pic{width:60px;height:60px}
 #adm .mi .ed{grid-column:2/4}}
@@ -1215,10 +1218,12 @@ function renderOrders() {
   list.forEach(o => {
     if (o.date !== day) { day = o.date; h += `<h2 class="day">${esc(thDay(day))}</h2>`; }
     const cb = cfBtn(o); if (role === 'staff') delete cb.next; // พนักงานดูได้อย่างเดียว
-    h += `<article class="tk${o.status === 'ยกเลิก' ? ' cancel' : ''}">
+    const op = EXP.has(o.code), nItems = o.items.reduce((t, i) => t + (+i.q || 0), 0);
+    h += `<article class="tk${o.status === 'ยกเลิก' ? ' cancel' : ''}${op ? ' open' : ''}">
       <div><div class="tm">${esc(o.time)}${o.end ? `<small style="display:block;font-size:.6em">ถึง ${esc(o.end)}</small>` : ''}</div><div class="tb">${esc(o.table || '-')}</div></div>
       <div class="who"><b>${esc(o.name)}</b> · ${esc(o.pax)} คน<br><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><div class="mute">${esc(o.code)} · สั่งเมื่อ ${esc(o.created)}</div>${o.deposit ? `<div class="depi">มัดจำ ${baht(o.deposit)}${o.slip ? ` · <a href="${esc(o.slip)}" target="_blank" rel="noopener">ดูสลิปโอน</a>` : ' · ยังไม่มีสลิป'}</div>` : ''}${!o.items.length ? '<div class="depi bk">จองห้อง ยังไม่สั่งอาหาร</div>' : ''}</div>
       <button type="button" class="cf ${cb.c}" data-cf="${esc(o.code)}"${cb.next ? ` data-next="${esc(cb.next)}"` : ' aria-pressed="true"'}><span class="lamp"></span>${esc(cb.t)}</button>${o.bookedBy || (o.gotBy && o.status === GOT) || o.lastBy ? `<div class="by">${o.bookedBy ? 'ลงจองโดย ' + esc(o.bookedBy) + '<br>' : ''}${o.gotBy && o.status === GOT ? 'รับออเดอร์โดย ' + esc(o.gotBy) + '<br>' : ''}${o.lastBy && !/^(ลงจองแล้ว|รับออเดอร์แล้ว) /.test(o.lastBy) ? 'ล่าสุด: ' + esc(o.lastBy) : ''}</div>` : ''}${respHtml(o)}
+      <button type="button" class="more" data-more="${esc(o.code)}" aria-expanded="${op}">${op ? 'ซ่อนรายละเอียด ▴' : `ดูรายละเอียด ▾ · ${nItems ? nItems + ' รายการอาหาร · ' : ''}<b>${baht(o.total)}</b>`}</button>
       <ul class="its">${o.fee ? `<li><span>ค่าห้อง ${esc(o.table)} <b>${esc(o.time)}–${esc(o.end)} (${esc(o.hours)} ชม.)</b></span><span>${baht(o.fee)}</span></li>` : ''}${o.items.map(i => `<li><span>${esc(i.n)} <b>x${esc(i.q)}</b>${i.opt || i.tops || i.note ? `<small>${esc([i.opt, i.tops ? '+' + i.tops : '', i.note ? 'หมายเหตุ: ' + i.note : ''].filter(Boolean).join(' · '))}</small>` : ''}</span><span>${baht(i.sum)}</span></li>`).join('')}</ul>
       <div class="tot"><span class="mute">${o.note ? 'หมายเหตุ: ' + esc(o.note) : ''}</span><span><select class="st" data-st="${esc(o.code)}"${role === 'staff' ? ' disabled' : ''} aria-label="เปลี่ยนสถานะ">${['รอยืนยัน', 'ลงจองแล้ว', 'รับออเดอร์แล้ว', 'เลื่อนวัน', 'ยกเลิก'].map(s => `<option${s === o.status ? ' selected' : ''}>${s}</option>`).join('')}</select> <b>${baht(o.total)}</b>${o.deposit ? `<small class="mute" style="display:block;text-align:right">หักมัดจำแล้วคงเหลือ ${baht(Math.max(o.total - o.deposit, 0))}</small>` : ''}</span></div>
     </article>`;
@@ -1274,6 +1279,9 @@ $('aList').addEventListener('click', async e => {
   } catch (er) { toast(er.message); }
 });
 
+// การ์ดย่อไว้ กด ดูรายละเอียด เพื่อดูรายการอาหาร ยอดรวม หมายเหตุ และสถานะ (จำไว้ตอนรีเฟรชอัตโนมัติ)
+const EXP = new Set();
+$('orders').addEventListener('click', e => { const m = e.target.closest('[data-more]'); if (!m) return; const c = m.dataset.more; EXP.has(c) ? EXP.delete(c) : EXP.add(c); renderOrders(); });
 // ---------- ผู้รับผิดชอบการจอง ----------
 function respHtml(o) {
   if (o.status === 'ยกเลิก') return '';
