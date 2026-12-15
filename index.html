@@ -214,6 +214,8 @@ button{cursor:pointer}
 #adm .more{grid-column:2/4;justify-self:start;margin-top:6px;border:1px solid var(--line);background:var(--soft);color:inherit;border-radius:18px;height:36px;padding:0 14px;font:inherit;font-size:14px;cursor:pointer}
 #adm .more b{font-family:Kanit}
 #adm .edb{grid-column:2/4;justify-self:start;margin:6px 0 0 8px;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:18px;height:36px;padding:0 14px;font:inherit;font-size:14px;cursor:pointer}
+#adm .slb{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:14px;padding:2px 10px;font:inherit;font-size:13px;cursor:pointer}
+#adm .noslip{color:#b3261e;font-weight:600}
 #adm .cardbtns{grid-column:2/4;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 #adm .cardbtns .more,#adm .cardbtns .edb{margin:0}
 #adm #eDlg .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -576,6 +578,7 @@ button{cursor:pointer}
       <label class="chk"><input type="checkbox" id="fPast">แสดงวันที่ผ่านมาแล้ว</label>
       <span class="sp"></span>
       <span class="mute" id="upd"></span>
+      <button class="btn pri owner-only" type="button" id="addBk">+ ลงจอง</button>
       <button class="btn" type="button" id="reload">รีเฟรช</button>
     </div>
     <div id="orders"><p class="empty">กำลังโหลด…</p></div>
@@ -711,11 +714,14 @@ button{cursor:pointer}
   <div class="row2"><label class="f"><span>จำนวนคน</span><input id="ePax" type="number" inputmode="numeric" min="1"></label><label class="f"><span>โต๊ะ / ห้อง</span><select id="eTable"></select></label></div>
   <label class="f"><span>หมายเหตุ</span><input id="eNote"></label>
   <p class="mute" id="eFee"></p>
+  <label class="f"><span id="eSlipL">สลิปโอนมัดจำ (ไม่บังคับ แนบภายหลังได้)</span><input id="eSlip" type="file" accept="image/*"></label>
+  <img id="eSlipPrev" alt="สลิปที่แนบ" hidden style="max-width:160px;max-height:220px;border-radius:8px;border:1px solid var(--line);margin-bottom:8px">
   <div class="err" id="eErr" role="alert"></div>
   <div class="row"><button class="btn" type="button" data-close>ยกเลิก</button><button class="btn pri" type="button" id="eSave">บันทึก</button></div>
 </div></div>
 
 <input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="slipFile" accept="image/*" hidden>
 <div class="toast" id="toast" role="status"></div>
 </div>
 
@@ -1239,11 +1245,11 @@ function renderOrders() {
     const op = EXP.has(o.code), nItems = o.items.reduce((t, i) => t + (+i.q || 0), 0);
     h += `<article class="tk${o.status === 'ยกเลิก' ? ' cancel' : ''}${op ? ' open' : ''}">
       <div><div class="tm">${esc(o.time)}${o.end ? `<small style="display:block;font-size:.6em">ถึง ${esc(o.end)}</small>` : ''}</div><div class="tb">${esc(o.table || '-')}</div></div>
-      <div class="who"><b>${esc(o.name)}</b> · ${esc(o.pax)} คน<br><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><div class="mute">${esc(o.code)} · สั่งเมื่อ ${esc(o.created)}</div>${o.deposit ? `<div class="depi">มัดจำ ${baht(o.deposit)}${o.slip ? ` · <a href="${esc(o.slip)}" target="_blank" rel="noopener">ดูสลิปโอน</a>` : ' · ยังไม่มีสลิป'}</div>` : ''}${!o.items.length ? '<div class="depi bk">จองห้อง ยังไม่สั่งอาหาร</div>' : ''}</div>
+      <div class="who"><b>${esc(o.name)}</b> · ${esc(o.pax)} คน<br><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><div class="mute">${esc(o.code)} · สั่งเมื่อ ${esc(o.created)}</div>${o.deposit ? `<div class="depi">มัดจำ ${baht(o.deposit)}${o.slip ? ` · <a href="${esc(o.slip)}" target="_blank" rel="noopener">ดูสลิปโอน</a>` : ` · <span class="noslip">ยังไม่ได้โอนมัดจำ</span>${role !== 'staff' ? ` <button type="button" class="slb" data-slip="${esc(o.code)}">📎 แนบสลิป</button>` : ''}`}</div>` : ''}${!o.items.length ? '<div class="depi bk">จองห้อง ยังไม่สั่งอาหาร</div>' : ''}</div>
       <button type="button" class="cf ${cb.c}" data-cf="${esc(o.code)}"${cb.next ? ` data-next="${esc(cb.next)}"` : ' aria-pressed="true"'}><span class="lamp"></span>${esc(cb.t)}</button>${o.bookedBy || (o.gotBy && o.status === GOT) || o.lastBy ? `<div class="by">${o.bookedBy ? 'ลงจองโดย ' + esc(o.bookedBy) + '<br>' : ''}${o.gotBy && o.status === GOT ? 'รับออเดอร์โดย ' + esc(o.gotBy) + '<br>' : ''}${o.lastBy && !/^(ลงจองแล้ว|รับออเดอร์แล้ว) /.test(o.lastBy) ? 'ล่าสุด: ' + esc(o.lastBy) : ''}</div>` : ''}${respHtml(o)}
       <div class="cardbtns"><button type="button" class="more" data-more="${esc(o.code)}" aria-expanded="${op}">${op ? 'ซ่อนรายละเอียด ▴' : `ดูรายละเอียด ▾ · ${nItems ? nItems + ' รายการอาหาร · ' : ''}<b>${baht(o.total)}</b>`}</button>${role !== 'staff' ? `<button type="button" class="edb" data-edit="${esc(o.code)}">✎ แก้ไขการจอง</button>` : ''}</div>
       <ul class="its">${o.fee ? `<li><span>ค่าห้อง ${esc(o.table)} <b>${esc(o.time)}–${esc(o.end)} (${esc(o.hours)} ชม.)</b></span><span>${baht(o.fee)}</span></li>` : ''}${o.items.map(i => `<li><span>${esc(i.n)} <b>x${esc(i.q)}</b>${i.opt || i.tops || i.note ? `<small>${esc([i.opt, i.tops ? '+' + i.tops : '', i.note ? 'หมายเหตุ: ' + i.note : ''].filter(Boolean).join(' · '))}</small>` : ''}</span><span>${baht(i.sum)}</span></li>`).join('')}</ul>
-      <div class="tot"><span class="mute">${o.note ? 'หมายเหตุ: ' + esc(o.note) : ''}</span><span><select class="st" data-st="${esc(o.code)}"${role === 'staff' ? ' disabled' : ''} aria-label="เปลี่ยนสถานะ">${['รอยืนยัน', 'ลงจองแล้ว', 'รับออเดอร์แล้ว', 'เลื่อนวัน', 'ยกเลิก'].map(s => `<option${s === o.status ? ' selected' : ''}>${s}</option>`).join('')}</select> <b>${baht(o.total)}</b>${o.deposit ? `<small class="mute" style="display:block;text-align:right">หักมัดจำแล้วคงเหลือ ${baht(Math.max(o.total - o.deposit, 0))}</small>` : ''}</span></div>
+      <div class="tot"><span class="mute">${o.note ? 'หมายเหตุ: ' + esc(o.note) : ''}</span><span><select class="st" data-st="${esc(o.code)}"${role === 'staff' ? ' disabled' : ''} aria-label="เปลี่ยนสถานะ">${['รอยืนยัน', 'ลงจองแล้ว', 'รับออเดอร์แล้ว', 'เลื่อนวัน', 'ยกเลิก'].map(s => `<option${s === o.status ? ' selected' : ''}>${s}</option>`).join('')}</select> <b>${baht(o.total)}</b>${o.deposit ? `<small class="mute" style="display:block;text-align:right">${o.slip ? 'หักมัดจำแล้วคงเหลือ ' + baht(Math.max(o.total - o.deposit, 0)) : 'ยังไม่ได้รับมัดจำ ' + baht(o.deposit)}</small>` : ''}</span></div>
     </article>`;
   });
   $('orders').innerHTML = h;
@@ -1306,8 +1312,45 @@ function eFill() {
   const st = $('eTime').value, en = $('eEnd').value;
   eOpts($('eEnd'), tSlots(tMin(st) + 30, 23 * 60 + 30), tMin(en) > tMin(st) ? en : '');
   const t = ((M && M.tables) || []).find(x => x.n === $('eTable').value), h = (tMin($('eEnd').value) - tMin(st)) / 60;
-  $('eFee').textContent = `รวม ${h} ชั่วโมง` + (t && t.price ? ` · ราคาห้อง: ${t.price} (ระบบคิดค่าห้องใหม่ตามเวลาให้)` : '');
+  $('eFee').textContent = `รวม ${h} ชั่วโมง` + (t && t.price ? ` · ราคาห้อง: ${t.price} (ระบบคิดค่าห้องให้ตามเวลา)` : '') + (t && +t.deposit ? ` · มัดจำ ${(+t.deposit).toLocaleString('th-TH')} บาท` : '');
 }
+// ย่อรูปสลิปก่อนส่ง
+const shrinkImg = f => new Promise((ok, no) => { const img = new Image(), u = URL.createObjectURL(f);
+  img.onload = () => { const k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.85)); };
+  img.onerror = () => no(new Error('เปิดไฟล์รูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG')); img.src = u; });
+let eSlipData = '';
+function eSlipReset(label) { eSlipData = ''; $('eSlip').value = ''; $('eSlipPrev').hidden = true; $('eSlipL').textContent = label; }
+$('eSlip').onchange = async () => {
+  const f = $('eSlip').files[0]; eSlipData = ''; $('eSlipPrev').hidden = true; if (!f) return;
+  try { eSlipData = await shrinkImg(f); $('eSlipPrev').src = eSlipData; $('eSlipPrev').hidden = false; $('eErr').textContent = ''; } catch (er) { $('eErr').textContent = er.message; }
+};
+function putOrder(r, code) {
+  const i = orders.findIndex(x => x.code === code);
+  if (!r) return loadOrders();
+  if (i >= 0) orders[i] = r; else orders.push(r);
+  orders.sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time)); renderOrders();
+}
+// ลงจองใหม่โดยแอดมิน (ยังไม่มัดจำได้)
+$('addBk').onclick = () => {
+  editO = null; $('eTitle').textContent = 'ลงจองใหม่'; $('eCode').textContent = 'แอดมินลงจองให้ลูกค้า · ยังไม่โอนมัดจำได้ แนบสลิปภายหลังได้';
+  ['eName', 'ePhone', 'eNote'].forEach(id => $(id).value = ''); $('ePax').value = 2;
+  const d = new Date(); $('eDate').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  eOpts($('eTime'), tSlots(7 * 60, 23 * 60), '17:00'); eOpts($('eEnd'), tSlots(17 * 60 + 30, 23 * 60 + 30), '23:00');
+  $('eTable').innerHTML = ((M && M.tables) || []).filter(t => t.active !== false).map(t => `<option>${esc(t.n)}</option>`).join('');
+  eSlipReset('สลิปโอนมัดจำ (ไม่บังคับ แนบภายหลังได้)'); $('eErr').textContent = ''; eFill(); openDlg('eDlg');
+};
+// แนบสลิปจากการ์ด
+let slipCode = '';
+$('orders').addEventListener('click', e => { const b = e.target.closest('[data-slip]'); if (!b) return; slipCode = b.dataset.slip; $('slipFile').value = ''; $('slipFile').click(); });
+$('slipFile').onchange = async () => {
+  const f = $('slipFile').files[0]; if (!f || !slipCode) return;
+  try {
+    toast('กำลังอัปโหลดสลิป…');
+    const r = await call('attachSlip', slipCode, await shrinkImg(f));
+    const o = orders.find(x => x.code === slipCode); if (o) { o.slip = r.slip; o.lastBy = r.lastBy; }
+    renderOrders(); toast('แนบสลิปแล้ว');
+  } catch (er) { toast(er.message); }
+};
 $('orders').addEventListener('click', e => {
   const b = e.target.closest('[data-edit]'); if (!b) return;
   const o = orders.find(x => x.code === b.dataset.edit); if (!o) return; editO = o;
@@ -1316,15 +1359,22 @@ $('orders').addEventListener('click', e => {
   $('ePax').value = o.pax; $('eNote').value = o.note || '';
   const names = ((M && M.tables) || []).map(t => t.n); if (o.table && !names.includes(o.table)) names.push(o.table);
   $('eTable').innerHTML = names.map(n => `<option${n === o.table ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  $('eTitle').textContent = 'แก้ไขการจอง'; eSlipReset(o.slip ? 'เปลี่ยนสลิปโอนมัดจำ (ถ้าต้องการ)' : 'แนบสลิปโอนมัดจำ (ถ้ามี)');
   $('eErr').textContent = ''; eFill(); openDlg('eDlg');
 });
 ['eTime', 'eEnd', 'eTable'].forEach(id => $(id).addEventListener('change', eFill));
 $('eSave').onclick = async () => {
   $('eErr').textContent = ''; $('eSave').disabled = true;
   try {
-    const r = await call('updateBooking', editO.code, { name: $('eName').value, phone: $('ePhone').value, date: $('eDate').value, time: $('eTime').value, end: $('eEnd').value, pax: $('ePax').value, table: $('eTable').value, note: $('eNote').value });
-    const i = orders.findIndex(x => x.code === editO.code); if (r && i >= 0) { orders[i] = r; orders.sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time)); } else loadOrders();
-    renderOrders(); closeDlg('eDlg'); toast('แก้ไขการจอง ' + editO.code + ' แล้ว');
+    const bk = { name: $('eName').value, phone: $('ePhone').value, date: $('eDate').value, time: $('eTime').value, end: $('eEnd').value, pax: $('ePax').value, table: $('eTable').value, note: $('eNote').value };
+    if (!editO) {
+      const r = await call('adminBook', Object.assign(bk, { slip: eSlipData }));
+      putOrder(r, r && r.code); closeDlg('eDlg'); toast('ลงจองแล้ว ' + (r ? r.code : ''));
+    } else {
+      const r = await call('updateBooking', editO.code, bk);
+      if (r && eSlipData) Object.assign(r, await call('attachSlip', editO.code, eSlipData));
+      putOrder(r, editO.code); closeDlg('eDlg'); toast('แก้ไขการจอง ' + editO.code + ' แล้ว');
+    }
   } catch (er) { $('eErr').textContent = er.message; }
   $('eSave').disabled = false;
 };
