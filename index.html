@@ -322,6 +322,8 @@ button{cursor:pointer}
 #adm .dpwrap{overflow:auto;background:#888;border-radius:12px;padding:12px}
 #adm .dpwrap .doc{transform:scale(var(--ds,.68));transform-origin:top left;margin-bottom:calc((var(--ds,.68) - 1) * 297mm)}
 @media (max-width:640px){#adm .dl{grid-template-columns:54px minmax(0,1fr) 84px;}#adm .dl .am{display:none}#adm .dlh{display:none}#adm .row2{grid-template-columns:1fr}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.doc,.doc *{-webkit-text-size-adjust:none!important;text-size-adjust:none!important;max-height:1000000px}
 .doc{width:210mm;min-height:297mm;background:#fff;color:#000;font-family:Sarabun,Tahoma,sans-serif;font-size:12.5pt;line-height:1.45;padding:12mm 15mm 12mm;box-sizing:border-box}
 .doc .lg{display:block;height:19mm;margin:0 auto 1.5mm}
 .doc .co{text-align:center}
@@ -1776,12 +1778,12 @@ const libJs = src => new Promise((ok, no) => { const sc = document.createElement
 async function makePdf() {
   if (!window.html2canvas) await libJs('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
   if (!window.jspdf) await libJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
-  const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-10000px;top:0;background:#fff';
+  const box = document.createElement('div'); box.style.cssText = 'position:absolute;left:-10000px;top:0;width:210mm;background:#fff;-webkit-text-size-adjust:none;text-size-adjust:none';
   box.innerHTML = docHTML(doc); document.body.appendChild(box);
   try {
     if (document.fonts) await document.fonts.ready;
     await Promise.all([...box.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
-    const el = box.firstElementChild, cv = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
+    const el = box.firstElementChild, cv = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 1200, width: el.offsetWidth, onclone: d => { const st = d.createElement('style'); st.textContent = 'html,body,.doc,.doc *{-webkit-text-size-adjust:none!important;text-size-adjust:none!important}'; d.head.appendChild(st); const v = d.querySelector('meta[name=viewport]'); if (v) v.content = 'width=1200'; } });
     const pdf = new jspdf.jsPDF({ unit: 'mm', format: 'a4' }), W = 210, H = 297, pxPerPage = Math.round(cv.width * H / W);
     if (cv.height <= pxPerPage * 1.12) { // หน้าเดียว (ถ้าเกินนิดหน่อยย่อให้พอดีหน้า)
       const h = Math.min(H, cv.height * W / cv.width), w = h < H ? W : cv.width * H / cv.height;
