@@ -215,6 +215,7 @@ button{cursor:pointer}
 #adm .more b{font-family:Kanit}
 #adm .edb{grid-column:2/4;justify-self:start;margin:6px 0 0 8px;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:18px;height:36px;padding:0 14px;font:inherit;font-size:14px;cursor:pointer}
 #adm .slb{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:14px;padding:2px 10px;font:inherit;font-size:13px;cursor:pointer}
+#adm #svBox img{display:block;max-width:100%;max-height:70vh;margin:0 auto;border-radius:10px;border:1px solid var(--line)}
 #adm .noslip{color:#b3261e;font-weight:600}
 #adm .cardbtns{grid-column:2/4;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 #adm .cardbtns .more,#adm .cardbtns .edb{margin:0}
@@ -704,9 +705,11 @@ button{cursor:pointer}
           <button class="btn" type="button" id="dNew">เริ่มเอกสารใหม่</button>
           <button class="btn" type="button" id="dSave">บันทึกเอกสาร</button>
           <span class="sp"></span>
-          <button class="btn pri" type="button" id="dPrint">พิมพ์ / บันทึกเป็น PDF</button>
+          <button class="btn" type="button" id="dPrint">พิมพ์</button>
+          <button class="btn" type="button" id="dPdf">ดาวน์โหลด PDF</button>
+          <button class="btn pri" type="button" id="dShare">แชร์ PDF (ส่งทาง LINE)</button>
         </div>
-        <p class="mute">กดพิมพ์แล้วเลือกเครื่องพิมพ์ หรือเลือก "บันทึกเป็น PDF" ได้ · เอกสารบันทึกไว้ในแท็บ "เอกสาร" ของ Google Sheet เปิดจากเครื่องไหนก็ได้</p>
+        <p class="mute">"แชร์ PDF" บนมือถือจะเปิดหน้าแชร์ เลือกแอป LINE หรือ LINE OA แล้วเลือกแชทลูกค้าได้เลย · บนคอม ถ้าแชร์ไม่ได้ ระบบจะดาวน์โหลดไฟล์ PDF ให้ แล้วแนบไฟล์ในแชท LINE OA (chat.line.biz) · เอกสารบันทึกไว้ในแท็บ "เอกสาร" ของ Google Sheet เปิดจากเครื่องไหนก็ได้</p>
       </div>
       <div class="dprev"><p class="mute">ตัวอย่างเอกสาร</p><div class="dpwrap"><div id="dPreview"></div></div></div>
     </div>
@@ -757,6 +760,12 @@ button{cursor:pointer}
 
 <input type="file" id="file" accept="image/*" hidden>
 <input type="file" id="slipFile" accept="image/*" hidden>
+<div class="dlg" id="svDlg" role="dialog" aria-modal="true" aria-labelledby="svTitle"><div class="pane">
+  <h3 id="svTitle">สลิปโอนมัดจำ</h3>
+  <p class="mute" id="svInfo"></p>
+  <div id="svBox"><p class="mute">กำลังโหลดรูป…</p></div>
+  <div class="row"><a class="btn" id="svDrive" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit">เปิดใน Google Drive</a><button class="btn pri" type="button" data-close>ปิด</button></div>
+</div></div>
 <div class="toast" id="toast" role="status"></div>
 </div>
 
@@ -1292,7 +1301,7 @@ function renderOrders() {
         <button type="button" class="cf sm ${cb.c}" data-cf="${esc(o.code)}"${cb.next ? ` data-next="${esc(cb.next)}"` : ' aria-pressed="true"'}><span class="lamp"></span>${esc(cb.t)}</button><span class="car" aria-hidden="true">▾</span>
       </div>
       <div class="det">
-        <div class="dg"><span>โทร <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></span><span class="mute">${esc(o.code)} · สั่งเมื่อ ${esc(o.created)}</span>${o.deposit ? `<span class="depi">มัดจำ ${baht(o.deposit)}${o.slip ? ` · <a href="${esc(o.slip)}" target="_blank" rel="noopener">ดูสลิปโอน</a>` : ` · <span class="noslip">ยังไม่ได้โอนมัดจำ</span>${role !== 'staff' ? ` <button type="button" class="slb" data-slip="${esc(o.code)}">📎 แนบสลิป</button>` : ''}`}</span>` : ''}${!o.items.length ? '<span class="depi bk">ยังไม่สั่งอาหาร</span>' : ''}</div>
+        <div class="dg"><span>โทร <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></span><span class="mute">${esc(o.code)} · สั่งเมื่อ ${esc(o.created)}</span>${o.deposit ? `<span class="depi">มัดจำ ${baht(o.deposit)}${o.slip ? ` · <button type="button" class="slb" data-slipv="${esc(o.code)}">🧾 ดูสลิปโอน</button>` : ` · <span class="noslip">ยังไม่ได้โอนมัดจำ</span>${role !== 'staff' ? ` <button type="button" class="slb" data-slip="${esc(o.code)}">📎 แนบสลิป</button>` : ''}`}</span>` : ''}${!o.items.length ? '<span class="depi bk">ยังไม่สั่งอาหาร</span>' : ''}</div>
         ${o.bookedBy || (o.gotBy && o.status === GOT) || o.lastBy ? `<div class="by">${o.bookedBy ? 'ลงจองโดย ' + esc(o.bookedBy) + '<br>' : ''}${o.gotBy && o.status === GOT ? 'รับออเดอร์โดย ' + esc(o.gotBy) + '<br>' : ''}${o.lastBy && !/^(ลงจองแล้ว|รับออเดอร์แล้ว) /.test(o.lastBy) ? 'ล่าสุด: ' + esc(o.lastBy) : ''}</div>` : ''}${respHtml(o)}
         <ul class="its">${o.fee ? `<li><span>ค่าห้อง ${esc(o.table)} <b>${esc(o.time)}–${esc(o.end)} (${esc(o.hours)} ชม.)</b></span><span>${baht(o.fee)}</span></li>` : ''}${o.items.map(i => `<li><span>${esc(i.n)} <b>x${esc(i.q)}</b>${i.opt || i.tops || i.note ? `<small>${esc([i.opt, i.tops ? '+' + i.tops : '', i.note ? 'หมายเหตุ: ' + i.note : ''].filter(Boolean).join(' · '))}</small>` : ''}</span><span>${baht(i.sum)}</span></li>`).join('')}</ul>
         <div class="tot"><span class="mute">${o.note ? 'หมายเหตุ: ' + esc(o.note) : ''}</span><span><select class="st" data-st="${esc(o.code)}"${role === 'staff' ? ' disabled' : ''} aria-label="เปลี่ยนสถานะ">${['รอยืนยัน', 'ลงจองแล้ว', 'รับออเดอร์แล้ว', 'เลื่อนวัน', 'ยกเลิก'].map(s => `<option${s === o.status ? ' selected' : ''}>${s}</option>`).join('')}</select> <b>${baht(o.total)}</b>${o.deposit ? `<small class="mute" style="display:block;text-align:right">${o.slip ? 'หักมัดจำแล้วคงเหลือ ' + baht(Math.max(o.total - o.deposit, 0)) : 'ยังไม่ได้รับมัดจำ ' + baht(o.deposit)}</small>` : ''}</span></div>
@@ -1387,6 +1396,20 @@ $('addBk').onclick = () => {
   $('eTable').innerHTML = ((M && M.tables) || []).filter(t => t.active !== false).map(t => `<option>${esc(t.n)}</option>`).join('');
   eSlipReset('สลิปโอนมัดจำ (ไม่บังคับ แนบภายหลังได้)'); $('eErr').textContent = ''; eFill(); openDlg('eDlg');
 };
+// ดูรูปสลิปในหน้าเลย (ดึงผ่านเซิร์ฟเวอร์ ไม่ต้องเปิด Drive)
+const SLIPS = new Map();
+$('orders').addEventListener('click', async e => {
+  const b = e.target.closest('[data-slipv]'); if (!b) return;
+  const o = orders.find(x => x.code === b.dataset.slipv); if (!o) return;
+  $('svInfo').textContent = o.name + ' · ' + o.code + (o.deposit ? ' · มัดจำ ' + baht(o.deposit) : '');
+  $('svDrive').href = o.slip; openDlg('svDlg');
+  const show = d => { if ($('svInfo').textContent.includes(o.code)) $('svBox').innerHTML = `<img src="${d}" alt="สลิปโอนมัดจำ ${esc(o.name)}">`; };
+  const key = o.code + '|' + o.slip;
+  if (SLIPS.has(key)) return show(SLIPS.get(key));
+  $('svBox').innerHTML = '<p class="mute">กำลังโหลดรูป…</p>';
+  try { const r = await call('getSlip', o.code); SLIPS.set(key, r.data); show(r.data); }
+  catch (er) { $('svBox').innerHTML = `<p class="err">${esc(er.message)}</p>`; }
+});
 // แนบสลิปจากการ์ด
 let slipCode = '';
 $('orders').addEventListener('click', e => { const b = e.target.closest('[data-slip]'); if (!b) return; slipCode = b.dataset.slip; $('slipFile').value = ''; $('slipFile').click(); });
@@ -1522,7 +1545,7 @@ $('menuList').addEventListener('click', async e => {
     if (nb) { scrollBy(0, nb.getBoundingClientRect().top - y); if (!nb.disabled) nb.focus(); }
   } catch (er) { toast(er.message); renderMenu(); }
 });
-function openDlg(id) { $(id).classList.add('open'); $(id).querySelector('input').focus(); }
+function openDlg(id) { $(id).classList.add('open'); const f = $(id).querySelector('input,select,button'); if (f) f.focus(); }
 function closeDlg(id) { $(id).classList.remove('open'); }
 document.querySelectorAll('.dlg').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) closeDlg(d.id); }));
 document.addEventListener('keydown', e => { const d = document.querySelector('.dlg.open'); if (e.key === 'Escape' && d) closeDlg(d.id); });
@@ -1748,6 +1771,57 @@ async function dStore() {
 }
 $('dSave').onclick = async () => { if (await dStore()) toast('บันทึกแล้ว เลขที่ ' + doc.no); };
 $('dSaved').onchange = e => { const d = dDocs[+e.target.value]; e.target.value = ''; if (d) { doc = JSON.parse(JSON.stringify(d)); dFill(); toast('เปิดเอกสาร ' + (doc.no || '') + ' แล้ว'); } };
+// ---------- สร้าง PDF (ใช้ html2canvas + jsPDF โหลดเมื่อกดครั้งแรก) ----------
+const libJs = src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => no(new Error('โหลดตัวสร้าง PDF ไม่ได้ ตรวจสอบอินเทอร์เน็ต')); document.head.appendChild(sc); });
+async function makePdf() {
+  if (!window.html2canvas) await libJs('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
+  if (!window.jspdf) await libJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+  const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-10000px;top:0;background:#fff';
+  box.innerHTML = docHTML(doc); document.body.appendChild(box);
+  try {
+    if (document.fonts) await document.fonts.ready;
+    await Promise.all([...box.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+    const el = box.firstElementChild, cv = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
+    const pdf = new jspdf.jsPDF({ unit: 'mm', format: 'a4' }), W = 210, H = 297, pxPerPage = Math.round(cv.width * H / W);
+    if (cv.height <= pxPerPage * 1.12) { // หน้าเดียว (ถ้าเกินนิดหน่อยย่อให้พอดีหน้า)
+      const h = Math.min(H, cv.height * W / cv.width), w = h < H ? W : cv.width * H / cv.height;
+      pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', (W - w) / 2, 0, w, h);
+    } else {
+      for (let y = 0, n = 0; y < cv.height; y += pxPerPage, n++) {
+        const pc = document.createElement('canvas'); pc.width = cv.width; pc.height = Math.min(pxPerPage, cv.height - y);
+        const g = pc.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, pc.width, pc.height); g.drawImage(cv, 0, -y);
+        if (n) pdf.addPage(); pdf.addImage(pc.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, W, pc.height * W / pc.width);
+      }
+    }
+    const name = (doc.no || (doc.type === 'ใบแจ้งหนี้' ? 'INV' : 'QT')) + '.pdf'; // ชื่อไฟล์ภาษาอังกฤษ เปิดได้ทุกเครื่อง
+    return new File([pdf.output('blob')], name, { type: 'application/pdf' });
+  } finally { box.remove(); }
+}
+function dlFile(f) { const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+let readyPdf = null; // ไฟล์ที่สร้างไว้แล้ว รอแตะแชร์อีกครั้ง (บางเครื่องให้แชร์ได้เฉพาะตอนแตะปุ่มทันที)
+async function pdfRun(share) {
+  const b = share ? $('dShare') : $('dPdf'), t = 'แชร์ PDF (ส่งทาง LINE)';
+  if (share && readyPdf) { const f = readyPdf; readyPdf = null; b.textContent = t;
+    try { await navigator.share({ files: [f], title: f.name }); } catch (e) { if (e.name !== 'AbortError') { dlFile(f); toast('แชร์ไม่ได้ ดาวน์โหลด PDF ให้แล้ว'); } } return; }
+  const t0 = b.textContent; b.disabled = true; b.textContent = 'กำลังสร้าง PDF…'; let keep = false;
+  try {
+    if (!(await dStore())) return;
+    const f = await makePdf();
+    if (share && navigator.canShare && navigator.canShare({ files: [f] })) {
+      try { await navigator.share({ files: [f], title: f.name }); return; }
+      catch (e) {
+        if (e.name === 'AbortError') return;
+        if (e.name === 'NotAllowedError') { readyPdf = f; keep = true; toast('PDF พร้อมแล้ว แตะปุ่มแชร์อีกครั้ง'); return; }
+      }
+    }
+    dlFile(f);
+    toast(share ? 'เครื่องนี้แชร์ไฟล์ตรงไม่ได้ ดาวน์โหลด PDF ให้แล้ว แนบไฟล์ในแชท LINE OA ได้เลย' : 'ดาวน์โหลด ' + f.name + ' แล้ว');
+  } catch (e) { toast(e.message); }
+  finally { b.disabled = false; b.textContent = keep ? '📤 แตะอีกครั้งเพื่อแชร์' : (share ? t : t0); }
+}
+$('dShare').onclick = () => pdfRun(true);
+['dType', 'dCust'].forEach(id => $(id).addEventListener('input', () => { if (readyPdf) { readyPdf = null; $('dShare').textContent = 'แชร์ PDF (ส่งทาง LINE)'; } }));
+$('dPdf').onclick = () => pdfRun(false);
 $('dPrint').onclick = async () => {
   if (!(await dStore())) return;
   let pr = $('printRoot'); if (!pr) { pr = document.createElement('div'); pr.id = 'printRoot'; document.body.appendChild(pr); }
